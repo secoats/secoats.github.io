@@ -66,20 +66,20 @@
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="c1"># On host "Alf"</span>
 <span class="c1"># MAC: 08-00-27-aa-aa-aa</span>
 <span class="c1"># IPv4: 10.0.0.1</span>
-root@alf:~$ arp -a
-? <span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span> at <span class="m">08</span>:00:27:cc:cc:cc <span class="o">[</span>ether<span class="o">]</span> on eth0
+root@alf:~$<span class="w"> </span>arp<span class="w"> </span>-a
+?<span class="w"> </span><span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span><span class="w"> </span>at<span class="w"> </span><span class="m">08</span>:00:27:cc:cc:cc<span class="w"> </span><span class="o">[</span>ether<span class="o">]</span><span class="w"> </span>on<span class="w"> </span>eth0
 </code></pre></div></div></div>
 <p>Print ARP table on Windows (cmd):</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="c1"># On Host "Bert"</span>
-<span class="c1"># MAC: 08-00-27-aa-aa-aa</span>
+<span class="c1"># MAC: 08-00-27-bb-bb-bb</span>
 <span class="c1"># IPv4: 10.0.0.2</span>
-C:<span class="se">\U</span>sers<span class="se">\B</span>ert&gt; arp -a
+C:<span class="se">\U</span>sers<span class="se">\B</span>ert&gt;<span class="w"> </span>arp<span class="w"> </span>-a
 
-Interface: <span class="m">10</span>.0.0.2 --- 0x7
-  Internet Address    Physical Address     Type
-  <span class="m">10</span>.0.0.111          <span class="m">08</span>:00:27:cc:cc:cc    dynamic
-  <span class="m">10</span>.0.0.255          ff-ff-ff-ff-ff-ff    static
-  <span class="m">255</span>.255.255.255     ff-ff-ff-ff-ff-ff    static
+Interface:<span class="w"> </span><span class="m">10</span>.0.0.2<span class="w"> </span>---<span class="w"> </span>0x7
+<span class="w">  </span>Internet<span class="w"> </span>Address<span class="w">    </span>Physical<span class="w"> </span>Address<span class="w">     </span>Type
+<span class="w">  </span><span class="m">10</span>.0.0.111<span class="w">          </span><span class="m">08</span>:00:27:cc:cc:cc<span class="w">    </span>dynamic
+<span class="w">  </span><span class="m">10</span>.0.0.255<span class="w">          </span>ff-ff-ff-ff-ff-ff<span class="w">    </span>static
+<span class="w">  </span><span class="m">255</span>.255.255.255<span class="w">     </span>ff-ff-ff-ff-ff-ff<span class="w">    </span>static
 </code></pre></div></div></div>
 <p>In this example both hosts have a common gateway router with IPv4 address <code>10.0.0.111</code> and MAC address <code>08:00:27:cc:cc:cc</code>.</p>
 <p>Let us assume we are in an Ethernet-based local network with several hosts connected via a switch or hub. All hosts in that Ethernet are in the same logical IPv4 network <code>10.0.0.0/24</code> and no routing is required in this example.</p>
@@ -118,9 +118,9 @@ Interface: <span class="m">10</span>.0.0.2 --- 0x7
     -----------------------------------------------
 </code></pre></div></div></div>
 <p>Alf will receive this Reply and update its ARP table accordingly:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>root@alf:~$ arp -a
-? <span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span> at <span class="m">08</span>:00:27:cc:cc:cc <span class="o">[</span>ether<span class="o">]</span> on eth0
-? <span class="o">(</span><span class="m">10</span>.0.0.2<span class="o">)</span> at <span class="m">08</span>:00:27:bb:bb:bb <span class="o">[</span>ether<span class="o">]</span> on eth0
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>root@alf:~$<span class="w"> </span>arp<span class="w"> </span>-a
+?<span class="w"> </span><span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span><span class="w"> </span>at<span class="w"> </span><span class="m">08</span>:00:27:cc:cc:cc<span class="w"> </span><span class="o">[</span>ether<span class="o">]</span><span class="w"> </span>on<span class="w"> </span>eth0
+?<span class="w"> </span><span class="o">(</span><span class="m">10</span>.0.0.2<span class="o">)</span><span class="w"> </span>at<span class="w"> </span><span class="m">08</span>:00:27:bb:bb:bb<span class="w"> </span><span class="o">[</span>ether<span class="o">]</span><span class="w"> </span>on<span class="w"> </span>eth0
 </code></pre></div></div></div>
 <p>Afterwards Alf can now communicate with <code>10.0.0.2</code> (Bert).</p>
 <p>In the example above <strong>Bert will usually also add or update an entry for Alf in its own ARP table when it receives Alf's ARP Request</strong>. Using the sender hardware (SHA) and protocol (SPA) addresses in the Request. </p>
@@ -128,12 +128,12 @@ Interface: <span class="m">10</span>.0.0.2 --- 0x7
 <h2 id="no-security">No Security<a class="headerlink" href="#no-security" title="Permanent link"> </a></h2>
 <p>You might have noticed that in this process there is no mechanism that would ensure that the host that answers Alf's request is actually Bert and not some imposter. And you are right, there is none.</p>
 <p>Similarly you can also usually <strong>update the tables of other hosts</strong> simply by <strong>sending them an ARP Request</strong>. In that Request you can pretend to speak for any IPv4 address. This will usually also overwrite any existing dynamic ARP table entries for that IPv4 address.</p>
-<p>Depending on the implementation of ARP, an <strong>unsolicited ARP Reply</strong> might have the same effect. "Unsolicited" means the target host never sent out an ARP Request that would warrant the ARP Reply. From my experience most Linux distributions usually ignore unsolicited Reply messages. Same with modern Windows versions. But the pfSense (FreeBSD) VM used below did accept them and updated their table accordingly.</p>
+<p>An <strong>unsolicited ARP Reply</strong> arrives without a matching ARP Request. In my tests, the Debian 11 and Windows 11 VMs did not add a cache entry from the unsolicited replies I sent. The pfSense VM did. Creating a new entry and updating an existing entry are separate behaviors, and the results can depend on the operating system and its configuration.</p>
 <p>The two methods mentioned above are commonly exploited in the form of <strong>man-in-the-middle attacks</strong>, usually referred to as <strong>"ARP Spoofing"</strong> or "ARP cache poisoning". For example this can be used to read unencrypted network traffic, exploit trust relationships based on IP addresses or denial of service (DoS).</p>
 <p>There are some defense strategies to address this. </p>
 <p>One strategy is to <strong>manually set static ARP entries</strong> in the ARP tables of all the hosts and disabling the dynamic ARP Reply/Response system. This obviously defeats the whole point of ARP and quite often leads to unsustainable administrative effort. In very small network segments that rarely change this might be a good idea though.</p>
 <p>Other strategies involve <strong>automatic detection systems</strong> for suspicious ARP activity. For example <a href="https://en.wikipedia.org/wiki/Arpwatch">arpwatch</a> or <a href="https://en.wikipedia.org/wiki/ArpON">ArpON</a> to name some free ones.</p>
-<p>When you <strong>manually look</strong> for indications of spoofing, then an obvious hint is the existence of <strong>several IPv4 addresses associated with the same MAC address</strong>. This must not <em>necessarily</em> mean there is spoofing going on, but it is a pretty good indicator. An easy way for an attacker to circumvent this is to use a fictional MAC address for spoofing and relaying. Alternatively an attacker could deactivate dynamic ARP on their host before connecting to the network. They could also just wait for existing ARP entries to time out before starting the spoofing after deactivating dynamic ARP.</p>
+<p>When you <strong>manually look</strong> for indications of spoofing, you might notice <strong>several IPv4 addresses associated with the same MAC address</strong>. That can happen for perfectly ordinary reasons. For example, a host can have more than one IPv4 address on the same interface. In our example, a better clue would be if the MAC address for the Gateway suddenly changed from the one we saw earlier.</p>
 <h2 id="implementation-differences">Implementation Differences<a class="headerlink" href="#implementation-differences" title="Permanent link"> </a></h2>
 <p>Besides the Request/Reply handshake and the existence of an ARP table, the specification of the protocol (<a href="https://datatracker.ietf.org/doc/html/rfc826">RFC 826; 1982</a>) leaves a lot of room for custom implementations.</p>
 <p>Depending on the implementation, the entries of the ARP table are usually only considered valid or trustworthy for a limited amount of time. After some time they will get removed or are considered stale. In newer Windows versions this time is usually somewhere between 15 to 45 seconds (random factor is involved).</p>
@@ -463,40 +463,40 @@ Interface: <span class="m">10</span>.0.0.2 --- 0x7
 <h2 id="arp-in-action">ARP in Action<a class="headerlink" href="#arp-in-action" title="Permanent link"> </a></h2>
 <p>After starting the Gateway (pfSense) and Middleman (Kali Linux) we can observe ARP in action.</p>
 <p>Start the ARP listener script as root on Middleman in one terminal:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ sudo python3 arpfun.py
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>python3<span class="w"> </span>arpfun.py
 </code></pre></div></div></div>
 <p>Then open another terminal.</p>
 <p>At first the ARP table of Middleman will be empty:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ arp -n
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>arp<span class="w"> </span>-n
 &lt;blank&gt;
 </code></pre></div></div></div>
 <p>If your ARP table already has entries, then you can empty it with:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ sudo ip -s -s neigh flush all
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>sudo<span class="w"> </span>ip<span class="w"> </span>-s<span class="w"> </span>-s<span class="w"> </span>neigh<span class="w"> </span>flush<span class="w"> </span>all
 
-*** Round <span class="m">1</span>, deleting <span class="m">1</span> entries ***
-*** Flush is <span class="nb">complete</span> after <span class="m">1</span> round ***
+***<span class="w"> </span>Round<span class="w"> </span><span class="m">1</span>,<span class="w"> </span>deleting<span class="w"> </span><span class="m">1</span><span class="w"> </span>entries<span class="w"> </span>***
+***<span class="w"> </span>Flush<span class="w"> </span>is<span class="w"> </span><span class="nb">complete</span><span class="w"> </span>after<span class="w"> </span><span class="m">1</span><span class="w"> </span>round<span class="w"> </span>***
 
-$ arp -n
+$<span class="w"> </span>arp<span class="w"> </span>-n
 &lt;blank&gt;
 </code></pre></div></div></div>
 <p>Now, when we try to send a ping to the Gateway the MAC address associated with the IPv4 address is not known, so ARP will have to be performed first:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ ping -c <span class="m">1</span> <span class="m">10</span>.0.0.111
-PING <span class="m">10</span>.0.0.111 <span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span> <span class="m">56</span><span class="o">(</span><span class="m">84</span><span class="o">)</span> bytes of data.
-<span class="m">64</span> bytes from <span class="m">10</span>.0.0.111: <span class="nv">icmp_seq</span><span class="o">=</span><span class="m">1</span> <span class="nv">ttl</span><span class="o">=</span><span class="m">64</span> <span class="nv">time</span><span class="o">=</span><span class="m">0</span>.753 ms
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>ping<span class="w"> </span>-c<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="m">10</span>.0.0.111
+PING<span class="w"> </span><span class="m">10</span>.0.0.111<span class="w"> </span><span class="o">(</span><span class="m">10</span>.0.0.111<span class="o">)</span><span class="w"> </span><span class="m">56</span><span class="o">(</span><span class="m">84</span><span class="o">)</span><span class="w"> </span>bytes<span class="w"> </span>of<span class="w"> </span>data.
+<span class="m">64</span><span class="w"> </span>bytes<span class="w"> </span>from<span class="w"> </span><span class="m">10</span>.0.0.111:<span class="w"> </span><span class="nv">icmp_seq</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span><span class="m">64</span><span class="w"> </span><span class="nv">time</span><span class="o">=</span><span class="m">0</span>.753<span class="w"> </span>ms
 </code></pre></div></div></div>
 <p>While the ping command runs we can observe the ARP handshake in the listener console:</p>
 <p><div class="breaker breaker-image"><div class="repairman"><img alt="Middleman's ARP Request to Gateway" src="/assets/img/00_middleman_basic_arp_to_gateway.png"/></div></div></p>
 <p>After a successful handshake there will be an entry for Gateway in Middleman's ARP table:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ arp -n
-Address                  HWtype  HWaddress           Flags Mask            Iface
-<span class="m">10</span>.0.0.111               ether   <span class="m">08</span>:00:27:cc:cc:cc   C                     eth0
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>arp<span class="w"> </span>-n
+Address<span class="w">                  </span>HWtype<span class="w">  </span>HWaddress<span class="w">           </span>Flags<span class="w"> </span>Mask<span class="w">            </span>Iface
+<span class="m">10</span>.0.0.111<span class="w">               </span>ether<span class="w">   </span><span class="m">08</span>:00:27:cc:cc:cc<span class="w">   </span>C<span class="w">                     </span>eth0
 </code></pre></div></div></div>
 <p>The Gateway (pfSense VM) will also update its ARP table based on the Request and add an entry for Middleman. So Gateway does not have to send an ARP Request to Middleman.</p>
 <h2 id="arp-announcements-and-probes">ARP Announcements and Probes<a class="headerlink" href="#arp-announcements-and-probes" title="Permanent link"> </a></h2>
 <h3 id="debians-announcements">Debian's Announcements<a class="headerlink" href="#debians-announcements" title="Permanent link"> </a></h3>
 <p>Now we start the Alf VM (Debian Linux 11) while having the ARP listener still running on Middleman (Kali Linux). We will observe an ARP announcement from Alf during its startup.</p>
 <p><div class="breaker breaker-image"><div class="repairman"><img alt="Alf's ARP Announcements" src="/assets/img/01_middleman_alf_started_arp_announcement.png"/></div></div></p>
-<p>An <strong>ARP Announcement</strong> looks like a regular ARP Request directed at the broadcast MAC address <code>FF:FF:FF:FF:FF:FF</code>, but the source IPv4 address (SPA) will be the same as the target ipv4 address (TPA). So SPA = TPA. Depending on the implementation the source and target MAC address might also be the same, but that is not required.</p>
+<p>An <strong>ARP Announcement</strong> looks like a regular ARP Request directed at the broadcast MAC address <code>FF:FF:FF:FF:FF:FF</code>, but the sender IPv4 address (SPA) is the same as the target IPv4 address (TPA). So SPA = TPA. The target MAC address inside the ARP message (THA) is a separate field and should be set to all zeroes. <a href="https://www.rfc-editor.org/rfc/rfc5227.html#section-2.3">RFC 5227, section 2.3</a></p>
 <p>Other hosts can <strong>take the two source addresses and update their ARP Tables</strong> accordingly. </p>
 <p>No Reply to these Announcement Requests is expected. If a Reply is received, then this would indicate an <strong>IP Address conflict</strong>.</p>
 <p>The other hosts in the network segment <em>can</em> use this Request to update their ARP table, but they can also choose to ignore it. Our Middleman Kali Linux chooses to ignore it.</p>
@@ -506,7 +506,7 @@ Address                  HWtype  HWaddress           Flags Mask            Iface
 <h3 id="windows-11s-announcements">Windows 11's Announcements<a class="headerlink" href="#windows-11s-announcements" title="Permanent link"> </a></h3>
 <p>When we start Bert (Windows 11) we will also see ARP Announcements during startup. But we can also observe another variant of ARP:</p>
 <p><div class="breaker breaker-image"><div class="repairman"><img alt="Bert's ARP Probes and Announcements" src="/assets/img/03_middleman_bert_arp_annoucement.png"/></div></div></p>
-<p>The first kind has the SPA (IPv4 address) set to <code>0.0.0.0</code>, but otherwise looks like a regular ARP Announcement. This is called an <strong>ARP Probe</strong>. Because the source IPv4 address is set to all zeroes it is not intended to update the ARP entries of other hosts. It's purpose is merely to check whether there is already a host with the desired IPv4 address in the network. If a Reply is received, then this would indicate an IP address conflict. If no Replies are received, then the address is assumed to be available.</p>
+<p>The first kind has the SPA (sender IPv4 address) set to <code>0.0.0.0</code>. This is called an <strong>ARP Probe</strong>. The target IPv4 address is the one the host wants to use. By setting its own sender address to zero, the host can ask about that address without claiming it yet. A Reply can reveal a conflict, but so can another host probing for the same address at the same time. If the host sees no conflict while probing, it can go ahead and announce the address. <a href="https://www.rfc-editor.org/rfc/rfc5227.html#section-2.1">RFC 5227, section 2.1</a></p>
 <p>The second kind is once again a regular ARP Announcement with <code>SPA = TPA</code>, both fields set to the interface IPv4 address (here <code>10.0.0.2</code>). Just like Alf's ARP Announcements.</p>
 <p>Just like Alf, Bert will also send ARP requests to the configured gateway for its network interface as part of the setup during startup. </p>
 <h2 id="arp-table-update-behavior">ARP Table Update Behavior<a class="headerlink" href="#arp-table-update-behavior" title="Permanent link"> </a></h2>
@@ -643,49 +643,49 @@ Address                  HWtype  HWaddress           Flags Mask            Iface
 <p><strong>Note:</strong> You will have to run most of these as root / Administrator.</p>
 <h3 id="linux">Linux:<a class="headerlink" href="#linux" title="Permanent link"> </a></h3>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="c1"># Print current ARP table</span>
-/usr/sbin/arp -n
+/usr/sbin/arp<span class="w"> </span>-n
 
 <span class="c1"># set interface to promiscuous mode</span>
-ip link <span class="nb">set</span> eth0 promisc on
+ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>eth0<span class="w"> </span>promisc<span class="w"> </span>on
 
 <span class="c1"># turn off automatic ARP for a given interface (this also clears ARP table)</span>
 <span class="c1"># WARNING: this effectively makes it impossible for your host to communicate in the LAN until you turn it back on</span>
-ip link <span class="nb">set</span> dev eth0 arp off
+ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>arp<span class="w"> </span>off
 
 <span class="c1"># turn automatic ARP back on</span>
-ip link <span class="nb">set</span> dev eth0 arp on
+ip<span class="w"> </span>link<span class="w"> </span><span class="nb">set</span><span class="w"> </span>dev<span class="w"> </span>eth0<span class="w"> </span>arp<span class="w"> </span>on
 
 <span class="c1"># clear ARP table</span>
-ip -s -s neigh flush all
+ip<span class="w"> </span>-s<span class="w"> </span>-s<span class="w"> </span>neigh<span class="w"> </span>flush<span class="w"> </span>all
 </code></pre></div></div></div>
 <h3 id="windows">Windows:<a class="headerlink" href="#windows" title="Permanent link"> </a></h3>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="c1"># Print current ARP table</span>
-arp -a
+arp<span class="w"> </span>-a
 
 <span class="c1"># Clear ARP table</span>
-arp -d
+arp<span class="w"> </span>-d
 </code></pre></div></div></div>
 <h3 id="arping">arping<a class="headerlink" href="#arping" title="Permanent link"> </a></h3>
 <p>You can manually send ARP messages with the <code>arping</code> utility (<a href="https://www.man7.org/linux/man-pages/man8/arping.8.html">man page</a>).</p>
 <p>It can be used similarly to the regular <code>ping</code> to verify connectivity between two hosts, just on layer 2 rather than layer 3.</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>arping <span class="o">[</span>-AbDfhqUV<span class="o">]</span> <span class="o">[</span>-c count<span class="o">]</span> <span class="o">[</span>-w deadline<span class="o">]</span> <span class="o">[</span>-i interval<span class="o">]</span>
-              <span class="o">[</span>-s source<span class="o">]</span> <span class="o">[</span>-I interface<span class="o">]</span> <span class="o">{</span>destination<span class="o">}</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>arping<span class="w"> </span><span class="o">[</span>-AbDfhqUV<span class="o">]</span><span class="w"> </span><span class="o">[</span>-c<span class="w"> </span>count<span class="o">]</span><span class="w"> </span><span class="o">[</span>-w<span class="w"> </span>deadline<span class="o">]</span><span class="w"> </span><span class="o">[</span>-i<span class="w"> </span>interval<span class="o">]</span>
+<span class="w">              </span><span class="o">[</span>-s<span class="w"> </span>source<span class="o">]</span><span class="w"> </span><span class="o">[</span>-I<span class="w"> </span>interface<span class="o">]</span><span class="w"> </span><span class="o">{</span>destination<span class="o">}</span>
 </code></pre></div></div></div>
 <p>You will have to run this command as root.</p>
 <p>Noteworthy are the parameters:</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>-A
-           The same as -U, but ARP REPLY packets used instead of ARP
-           REQUEST.
+<span class="w">           </span>The<span class="w"> </span>same<span class="w"> </span>as<span class="w"> </span>-U,<span class="w"> </span>but<span class="w"> </span>ARP<span class="w"> </span>REPLY<span class="w"> </span>packets<span class="w"> </span>used<span class="w"> </span>instead<span class="w"> </span>of<span class="w"> </span>ARP
+<span class="w">           </span>REQUEST.
 
 -f
-           Finish after the first reply confirming that target is alive
+<span class="w">           </span>Finish<span class="w"> </span>after<span class="w"> </span>the<span class="w"> </span>first<span class="w"> </span>reply<span class="w"> </span>confirming<span class="w"> </span>that<span class="w"> </span>target<span class="w"> </span>is<span class="w"> </span>alive
 
 -U
-           Unsolicited ARP mode to update neighbours ARP caches. No
-           replies are expected.
+<span class="w">           </span>Unsolicited<span class="w"> </span>ARP<span class="w"> </span>mode<span class="w"> </span>to<span class="w"> </span>update<span class="w"> </span>neighbours<span class="w"> </span>ARP<span class="w"> </span>caches.<span class="w"> </span>No
+<span class="w">           </span>replies<span class="w"> </span>are<span class="w"> </span>expected.
 
--s <span class="nb">source</span>
-           IP <span class="nb">source</span> address to use in ARP packets.
+-s<span class="w"> </span><span class="nb">source</span>
+<span class="w">           </span>IP<span class="w"> </span><span class="nb">source</span><span class="w"> </span>address<span class="w"> </span>to<span class="w"> </span>use<span class="w"> </span><span class="k">in</span><span class="w"> </span>ARP<span class="w"> </span>packets.
 </code></pre></div></div></div>
 <p>So the tool can also be used to manipulate ARP entries on other hosts. But this ability is somewhat limited. For example it won't allow you to pretend to be a different MAC Address (in the frame) than your interface default (without some hacking).</p>
 <h2 id="reference-arp-terminology-glossary">Reference: ARP Terminology Glossary<a class="headerlink" href="#reference-arp-terminology-glossary" title="Permanent link"> </a></h2>
@@ -722,12 +722,12 @@ arp -d
                             </span>
                         </section>
                         <section class="article-meta-section">
-                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2022-01-24 16:00:00">January 24, 2022</time></span>
+                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2022-01-24 12:00:00-04:00">January 24, 2022</time></span>
                     
                         </section> 
                         <section class="article-meta-section">
                             
-                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2022-01-27 16:00:00">January 27, 2022</time></span>
+                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2026-12-08 16:49:59+01:00">December 08, 2026</time></span>
                         </section>
                     </div>
                 </article>
@@ -740,7 +740,7 @@ arp -d
     <!--<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>-->
     <li><a href="https://twitter.com/cybercereals" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i> Twitter</a></li>
 </ul>
-<div class="copyright-notice">© 2021 secoats</div>
+<div class="copyright-notice">© 2021-2026 secoats</div>
                     </div>
                 </footer>
             </div>

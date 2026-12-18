@@ -45,23 +45,23 @@
                     <p>Vulnserver is a vulnerable TCP socket server written in C. You can use it to practise Windows x86 stack based buffer overflows. </p>
 <p><a href="https://github.com/stephenbradshaw/vulnserver">You can get it over here on github</a>.</p>
 <p>The server application offers several different buffer overflows for you to exploit. If you run the server on a Windows machine and connect to it via netcat, then you can see the available buffer overflows by typing the HELP command followed by pressing enter:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$ nc <span class="m">10</span>.0.2.74 <span class="m">9999</span>
-Welcome to Vulnerable Server! Enter HELP <span class="k">for</span> help.
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>$<span class="w"> </span>nc<span class="w"> </span><span class="m">10</span>.0.2.74<span class="w"> </span><span class="m">9999</span>
+Welcome<span class="w"> </span>to<span class="w"> </span>Vulnerable<span class="w"> </span>Server!<span class="w"> </span>Enter<span class="w"> </span>HELP<span class="w"> </span><span class="k">for</span><span class="w"> </span>help.
 HELP
-Valid Commands:
+Valid<span class="w"> </span>Commands:
 HELP
-STATS <span class="o">[</span>stat_value<span class="o">]</span>
-RTIME <span class="o">[</span>rtime_value<span class="o">]</span>
-LTIME <span class="o">[</span>ltime_value<span class="o">]</span>
-SRUN <span class="o">[</span>srun_value<span class="o">]</span>
-TRUN <span class="o">[</span>trun_value<span class="o">]</span>
-GMON <span class="o">[</span>gmon_value<span class="o">]</span>
-GDOG <span class="o">[</span>gdog_value<span class="o">]</span>
-KSTET <span class="o">[</span>kstet_value<span class="o">]</span>
-GTER <span class="o">[</span>gter_value<span class="o">]</span>
-HTER <span class="o">[</span>hter_value<span class="o">]</span>
-LTER <span class="o">[</span>lter_value<span class="o">]</span>
-KSTAN <span class="o">[</span>lstan_value<span class="o">]</span>
+STATS<span class="w"> </span><span class="o">[</span>stat_value<span class="o">]</span>
+RTIME<span class="w"> </span><span class="o">[</span>rtime_value<span class="o">]</span>
+LTIME<span class="w"> </span><span class="o">[</span>ltime_value<span class="o">]</span>
+SRUN<span class="w"> </span><span class="o">[</span>srun_value<span class="o">]</span>
+TRUN<span class="w"> </span><span class="o">[</span>trun_value<span class="o">]</span>
+GMON<span class="w"> </span><span class="o">[</span>gmon_value<span class="o">]</span>
+GDOG<span class="w"> </span><span class="o">[</span>gdog_value<span class="o">]</span>
+KSTET<span class="w"> </span><span class="o">[</span>kstet_value<span class="o">]</span>
+GTER<span class="w"> </span><span class="o">[</span>gter_value<span class="o">]</span>
+HTER<span class="w"> </span><span class="o">[</span>hter_value<span class="o">]</span>
+LTER<span class="w"> </span><span class="o">[</span>lter_value<span class="o">]</span>
+KSTAN<span class="w"> </span><span class="o">[</span>lstan_value<span class="o">]</span>
 EXIT
 </code></pre></div></div></div>
 <p>Here is an overview of the ones I have explored:</p>
@@ -105,13 +105,13 @@ EXIT
 <p><code>File</code> -&gt; <code>Open</code> -&gt; Select <code>vulnserver.exe</code> in the file explorer</p>
 <p>Press the Start button (or press F9)</p>
 <p>A terminal should open with the following message:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="n">Starting</span> <span class="n">vulnserver</span> <span class="k">version</span> <span class="mi">1</span><span class="p">.</span><span class="mi">00</span>
-<span class="k">Called</span> <span class="n">essential</span> <span class="k">function</span> <span class="n">dll</span> <span class="k">version</span> <span class="mi">1</span><span class="p">.</span><span class="mi">00</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="nv">Starting</span><span class="w"> </span><span class="nv">vulnserver</span><span class="w"> </span><span class="nv">version</span><span class="w"> </span><span class="mi">1</span>.<span class="mi">00</span>
+<span class="nv">Called</span><span class="w"> </span><span class="nv">essential</span><span class="w"> </span><span class="nv">function</span><span class="w"> </span><span class="nv">dll</span><span class="w"> </span><span class="nv">version</span><span class="w"> </span><span class="mi">1</span>.<span class="mi">00</span>
 
-<span class="n">This</span> <span class="k">is</span> <span class="n">vulnerable</span> <span class="n">software</span><span class="o">!</span>
-<span class="k">Do</span> <span class="k">not</span> <span class="n">allow</span> <span class="k">access</span> <span class="k">from</span> <span class="n">untrusted</span> <span class="n">systems</span> <span class="k">or</span> <span class="n">networks</span><span class="o">!</span>
+<span class="nv">This</span><span class="w"> </span><span class="nv">is</span><span class="w"> </span><span class="nv">vulnerable</span><span class="w"> </span><span class="nv">software</span><span class="o">!</span>
+<span class="k">Do</span><span class="w"> </span><span class="nv">not</span><span class="w"> </span><span class="nv">allow</span><span class="w"> </span><span class="nv">access</span><span class="w"> </span><span class="nv">from</span><span class="w"> </span><span class="nv">untrusted</span><span class="w"> </span><span class="nv">systems</span><span class="w"> </span><span class="nv">or</span><span class="w"> </span><span class="nv">networks</span><span class="o">!</span>
 
-<span class="n">Waiting</span> <span class="k">for</span> <span class="n">client</span> <span class="n">connections</span><span class="p">...</span>
+<span class="nv">Waiting</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="nv">client</span><span class="w"> </span><span class="nv">connections</span>...
 </code></pre></div></div></div>
 <p>If it crashes on start, then you probably forgot to put the <code>essfunc.dll</code> file in the same directory as the <code>vulnserver.exe</code> binary.</p>
 <p>The vulnserver will listen on TCP port <code>9999</code> for incomming connections.</p>
@@ -130,16 +130,16 @@ EXIT
 <p>You can see the SEH chain by pressing <code>&lt;Alt&gt;</code> + <code>&lt;S&gt;</code>. </p>
 <h4 id="common-mona-commands">Common Mona Commands<a class="headerlink" href="#common-mona-commands" title="Permanent link"> </a></h4>
 <p>See available loaded modules and their respective protections:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona modules
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona<span class="w"> </span>modules
 </code></pre></div></div></div>
 <p>Find a byte sequence in a module:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona find -s <span class="s2">"\xff\xe4"</span> -m <span class="s2">"vulnserver.exe"</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona<span class="w"> </span>find<span class="w"> </span>-s<span class="w"> </span><span class="s2">"\xff\xe4"</span><span class="w"> </span>-m<span class="w"> </span><span class="s2">"vulnserver.exe"</span>
 </code></pre></div></div></div>
 <p>Compare file content to stack content. E.g. in order to check bad characters. The <code>-a</code> is the start address for the comparison:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona compare -f Y:<span class="se">\b</span>adchars.bin -t raw -a 0111F9CC
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona<span class="w"> </span>compare<span class="w"> </span>-f<span class="w"> </span>Y:<span class="se">\b</span>adchars.bin<span class="w"> </span>-t<span class="w"> </span>raw<span class="w"> </span>-a<span class="w"> </span>0111F9CC
 </code></pre></div></div></div>
 <p>Find POP POP RET gadget for SEH:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona seh
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>!mona<span class="w"> </span>seh
 </code></pre></div></div></div>
                     <div class="article-meta">
                         <section class="article-share-section">
@@ -166,12 +166,12 @@ EXIT
                             </span>
                         </section>
                         <section class="article-meta-section">
-                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2021-09-07 16:00:00">September 07, 2021</time></span>
+                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2021-09-07 12:00:00-04:00">September 07, 2021</time></span>
                     
                         </section> 
                         <section class="article-meta-section">
                             
-                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2021-09-14 16:00:00">September 14, 2021</time></span>
+                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2021-09-14 12:00:00-04:00">September 14, 2021</time></span>
                         </section>
                     </div>
                 </article>
@@ -184,7 +184,7 @@ EXIT
     <!--<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>-->
     <li><a href="https://twitter.com/cybercereals" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i> Twitter</a></li>
 </ul>
-<div class="copyright-notice">© 2021 secoats</div>
+<div class="copyright-notice">© 2021-2026 secoats</div>
                     </div>
                 </footer>
             </div>

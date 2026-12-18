@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <title>secoats | 18 Bytes to Spare - Smuggling Data in Ethernet Padding</title>
+        <link rel="canonical" href="https://secoats.github.io/posts/ethernet_padding_chat.html" />
+        <link rel="stylesheet" href="/assets/css/main.css" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5/css/all.min.css" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Fira+Mono&family=Roboto:wght@400;700&family=Noto+Sans&display=swap" rel="stylesheet" />
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="google-site-verification" content="ec3XZVmgp3ZOsiLB8riLA-9B5kVJVR_71u11vmIMs4w" />
+        <meta name="description" content="Ramblings about InfoSec, Pentesting, CTF and Tools" />
+        <meta property="og:type" content="article" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:site_name" content="secoats" />
+        <meta property="og:title" content="18 Bytes to Spare - Smuggling Data in Ethernet Padding" />
+        <meta property="og:url" content="https://secoats.github.io/posts/ethernet_padding_chat.html" />
+        <meta property="og:image" content="https://secoats.github.io/assets/img/oats_field.jpg">
+        <meta name="author" content="secoats">
+        <meta property="article:author" content="secoats">
+    </head>
+    <body>
+        <div id="main">
+            <div id="header">
+                <div id="masthead" class="wrapper">
+                    <span class="site-title">
+                        <a href="/">secoats</a>
+                    </span>
+                    <span class="main-nav">
+                        <a href="/posts.html">Posts</a>
+<a href="/categories.html#writeup">Writeups</a>
+<a href="/categories.html#tutorial">Tutorials</a>
+                    </span>
+                </div>
+            </div>
+            <main id="content" class="wrapper">
+                <article class="mbox">
+                    
+                    <h1 class="article-headline">18 Bytes to Spare - Smuggling Data in Ethernet Padding</h1>
+                    <p class="article-subline">
+                        <span class="article-meta-reading-time"><i class="far fa-clock" aria-hidden="true"></i> 6 minute read</span> - <span class="article-meta-published">December 17, 2024</span>
+                    </p>
+                    <p>I was wondering whether you could smuggle data in the padding of Ethernet frames. </p>
+<p>An untagged Ethernet II frame has a minimum size of 64 bytes. The Ethernet header takes up 14 bytes and the frame check sequence takes another four. That leaves 46 bytes for the data field that must be filled. </p>
+<p>An IPv4 ARP message only needs 28 of those bytes, so Ethernet fills the remaining 18 bytes with padding.</p>
+<table class="protocol">
+<thead>
+<th class="table-header" colspan="4">Ethernet II Frame with ARP Message</th>
+</thead>
+<thead>
+<th>Ethernet header</th>
+<th>ARP message</th>
+<th class="stripes-bg">Ethernet padding</th>
+<th>FCS</th>
+</thead>
+<tr>
+<td>14 Bytes</td>
+<td>28 Bytes</td>
+<td class="stripes-bg">18 Bytes</td>
+<td>4 Bytes</td>
+</tr>
+</table>
+<p>What a waste. On this blog, we believe in recycling.</p>
+<h3 id="riding-the-junk-train">Riding the Junk Train<a class="headerlink" href="#riding-the-junk-train" title="Permanent link"> </a></h3>
+<p>Can we put a short message into those 18 bytes and read them back out at the other end? Or will they get eaten somewhere along the line?</p>
+<p>For my Python script I used Linux packet sockets and the Python 3 standard library. I ran it with sudo on both machines because opening a packet socket requires the <code>CAP_NET_RAW</code> capability. By default only the root user (UID 0) has it.</p>
+<p>The basic setup works like this:</p>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
+<span class="c1"># must be run as root (or use setcap cap_net_raw=eip )</span>
+<span class="kn">import</span> <span class="nn">socket</span>
+
+<span class="c1"># create a raw ethernet socket</span>
+<span class="n">ETH_P_ALL</span> <span class="o">=</span> <span class="mi">3</span> <span class="c1"># ETH_P_ALL - All packets</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_PACKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_RAW</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">htons</span><span class="p">(</span><span class="n">ETH_P_ALL</span><span class="p">))</span>
+
+<span class="c1"># construct your ethernet frame here</span>
+<span class="n">frame</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">"..."</span>
+
+<span class="c1"># send your raw frame</span>
+<span class="n">s</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+</code></pre></div></div></div>
+<p>For a more in-depth guide about constructing ARP messages and sending raw ethernet frames, check out my blog post <a href="https://secoats.github.io/posts/arp_0_protocol.html">Fun with ARP - A Look at the Protocol</a>.</p>
+<p>I set up two Xubuntu VMs in VirtualBox, arp-alpha and arp-beta, and attached them to the same Internal Network. On arp-alpha, I typed "test" into my send prompt while arp-beta was listening.</p>
+<p><div class="breaker breaker-image"><div class="repairman"><img alt="Smuggling a message from arp_alpha to arp_beta" src="/assets/img/arpchat_01_arpchat_send_alpha.png"/></div></div></p>
+<p>On arp-beta, the receiver printed "test". Wireshark decoded the frame as an ARP request, and the four bytes 74 65 73 74 appeared immediately after the ARP fields. So at least in a VirtualBox network, the padding remains unchanged and smuggling data in it is possible.</p>
+<p><div class="breaker breaker-image"><div class="repairman"><img alt="arp_beta receives the smuggled message" src="/assets/img/arpchat_02_arpchat_receive_beta.png"/></div></div></p>
+<p>You can chat back and forth in both directions if you start separate terminals for sending and receiving. </p>
+<p><div class="breaker breaker-image"><div class="repairman"><img alt="Chatting with ARP" src="/assets/img/arpchat_04_back_and_forth.png"/></div></div></p>
+<p>This screenshot is from arp_beta. The left terminal is in sending mode, the right terminal in receiving mode. The messages from the 08-00-27-AA-AA-AA MAC address are from arp_alpha.</p>
+<h3 id="testing-on-the-wire">Testing On The Wire<a class="headerlink" href="#testing-on-the-wire" title="Permanent link"> </a></h3>
+<p>So it worked in VirtualBox. The next question was: Would the padding survive a trip over a physical Ethernet link, or would a network adapter or driver overwrite it with zeros? </p>
+<p>I connected a Raspberry Pi 5 to an old ThinkPad (running Ubuntu) with an Ethernet cable in order to find out. I manually set IP addresses and made sure the links were showing as UP when typing <code>ip addr</code> in a terminal.</p>
+<p><div class="breaker breaker-image"><div class="repairman"><img alt="Making sure it also works outside of VirtualBox" src="/assets/img/arpchat_03_CENSORED_netbook_receive_from_pi_works.png"/></div></div></p>
+<p>The netbook displayed "hi there", and Wireshark showed the same eight bytes in the padding. I also verified that the message survived in the reverse direction, from the netbook to the Pi. So the process appears to work in real life too.</p>
+<p>In case you are curious, here are the network adapters and drivers of both devices:</p>
+<table class="protocol">
+<thead>
+<th colspan="1">Machine</th>
+<th colspan="2">Ethernet adapter</th>
+<th colspan="1">Linux driver</th>
+</thead>
+<tr>
+<td colspan="1">ThinkPad (Ubuntu)</td>
+<td colspan="2">Intel Ethernet Connection (3) I218-LM (8086:15a2, rev. 03)</td>
+<td colspan="1">e1000e</td>
+</tr>
+<tr>
+<td colspan="1">Raspberry Pi 5</td>
+<td colspan="2">Cadence Gigabit Ethernet MAC (GEM), integrated into the RP1</td>
+<td colspan="1">macb</td>
+</tr>
+</table>
+<h3 id="how-much-text-really-fits-into-18-bytes">How Much Text Really Fits into 18 Bytes?<a class="headerlink" href="#how-much-text-really-fits-into-18-bytes" title="Permanent link"> </a></h3>
+<p>My demo script used UTF-8 encoding. That's one byte per ASCII character. Other special characters can take more. For example, <code>é</code> takes two bytes.</p>
+<p>Can we optimize this a little?</p>
+<p>If we limit our ARP Chat to 26 lowercase letters, a space, and five punctuation marks (. , ? ! '), then it fits into an alphabet of 32 symbols. Each symbol then takes only five bits. With 144 bits to work with, that's room for 28 characters before accounting for any message-length information.</p>
+<p>I made a quick custom text encoding for this:</p>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">codecs</span>
+
+<span class="n">ALPHABET</span> <span class="o">=</span> <span class="s2">" abcdefghijklmnopqrstuvwxyz.,?!'"</span>
+
+<span class="k">def</span> <span class="nf">_string_to_indices</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">char</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="n">index</span> <span class="o">=</span> <span class="n">ALPHABET</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">char</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">UnicodeEncodeError</span><span class="p">(</span>
+                <span class="s2">"my5bit"</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"character outside the alphabet"</span>
+            <span class="p">)</span>
+        <span class="n">indices</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">index</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">indices</span>
+
+<span class="k">def</span> <span class="nf">_pack_5bit</span><span class="p">(</span><span class="n">values</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Packs a list of 5-bit integers (0-31) into bytes (MSB-first)."""</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">val</span> <span class="ow">in</span> <span class="n">values</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">val</span> <span class="o">&lt;=</span> <span class="mi">31</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Value </span><span class="si">{</span><span class="n">val</span><span class="si">}</span><span class="s2"> does not fit in 5 bits"</span><span class="p">)</span>
+        <span class="n">acc</span> <span class="o">=</span> <span class="p">(</span><span class="n">acc</span> <span class="o">&lt;&lt;</span> <span class="mi">5</span><span class="p">)</span> <span class="o">|</span> <span class="n">val</span>
+
+    <span class="n">total_bits</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">values</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span>
+    <span class="c1"># Pad the remaining bits of the final byte with zeros on the right</span>
+    <span class="n">pad_bits</span> <span class="o">=</span> <span class="p">(</span><span class="mi">8</span> <span class="o">-</span> <span class="p">(</span><span class="n">total_bits</span> <span class="o">%</span> <span class="mi">8</span><span class="p">))</span> <span class="o">%</span> <span class="mi">8</span>
+    <span class="n">acc</span> <span class="o">&lt;&lt;=</span> <span class="n">pad_bits</span>
+
+    <span class="n">byte_len</span> <span class="o">=</span> <span class="p">(</span><span class="n">total_bits</span> <span class="o">+</span> <span class="mi">7</span><span class="p">)</span> <span class="o">//</span> <span class="mi">8</span>
+    <span class="k">return</span> <span class="n">acc</span><span class="o">.</span><span class="n">to_bytes</span><span class="p">(</span><span class="n">byte_len</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="s2">"big"</span><span class="p">)</span>
+
+
+<span class="k">def</span> <span class="nf">_unpack_5bit</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">int</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Unpacks `count` 5-bit integers from bytes (MSB-first)."""</span>
+    <span class="n">acc</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">byteorder</span><span class="o">=</span><span class="s2">"big"</span><span class="p">)</span>
+    <span class="n">total_bits</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">*</span> <span class="mi">8</span>
+
+    <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+        <span class="n">shift</span> <span class="o">=</span> <span class="n">total_bits</span> <span class="o">-</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="mi">5</span>
+        <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">acc</span> <span class="o">&gt;&gt;</span> <span class="n">shift</span><span class="p">)</span> <span class="o">&amp;</span> <span class="mb">0b11111</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">values</span>
+
+<span class="k">def</span> <span class="nf">custom_encode</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">errors</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"strict"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">bytes</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="n">_string_to_indices</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="n">encoded</span> <span class="o">=</span> <span class="n">_pack_5bit</span><span class="p">(</span><span class="n">indices</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">encoded</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">custom_decode</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">bytes</span><span class="p">,</span> <span class="n">errors</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"strict"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]:</span>
+    <span class="n">total_chars</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">*</span> <span class="mi">8</span> <span class="o">//</span> <span class="mi">5</span>
+    <span class="n">indices</span> <span class="o">=</span> <span class="n">_unpack_5bit</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">total_chars</span><span class="p">)</span>
+    <span class="n">decoded</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">ALPHABET</span><span class="p">[</span><span class="n">index</span><span class="p">]</span> <span class="k">for</span> <span class="n">index</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">)</span>
+    <span class="n">decoded</span> <span class="o">=</span> <span class="n">decoded</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">" "</span><span class="p">)</span> <span class="c1"># discard trailing spaces</span>
+    <span class="k">return</span> <span class="n">decoded</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">search_custom_codec</span><span class="p">(</span><span class="n">encoding_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">encoding_name</span> <span class="o">==</span> <span class="s2">"my5bit"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">codecs</span><span class="o">.</span><span class="n">CodecInfo</span><span class="p">(</span>
+            <span class="n">name</span><span class="o">=</span><span class="s2">"my5bit"</span><span class="p">,</span>
+            <span class="n">encode</span><span class="o">=</span><span class="n">custom_encode</span><span class="p">,</span>
+            <span class="n">decode</span><span class="o">=</span><span class="n">custom_decode</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<span class="c1"># register the codec globally</span>
+<span class="n">codecs</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">search_custom_codec</span><span class="p">)</span>
+
+<span class="c1">## howto: import this file and then...</span>
+<span class="c1"># msg = "test input".encode("my5bit") # turn into 5bit encoded bytes</span>
+<span class="c1"># text = msg.decode("my5bit") # turn bytes back into python str</span>
+</code></pre></div></div></div>
+<p>Please be aware that this encoder discards trailing spaces.</p>
+<p>That would carve out just enough space to send "meet me by the old oat mill." in one message.</p>
+<p>Even with a smaller alphabet, 28 characters is a short message. Anything longer would have to span multiple frames, and the receiver would need to know how the pieces fit together. The above example would leave 4 bits for control, but I did not bother to design a proper protocol for this.</p>
+<h3 id="practical-considerations-splitting-timing-and-encryption">Practical Considerations: Splitting, Timing and Encryption<a class="headerlink" href="#practical-considerations-splitting-timing-and-encryption" title="Permanent link"> </a></h3>
+<p>An interesting follow-up test would be to see how the padding behaves when crossing network switches. I only tested this in a VirtualBox network and over a direct Ethernet link.</p>
+<p>My demo also needed elevated privileges. On Linux, opening the packet socket requires <code>CAP_NET_RAW</code>. I ran the script with <code>sudo</code> on both machines. And I did not attempt to do the same thing on Windows or macOS.</p>
+<p>If a covert actor were to use this communication channel for controlling another host on the LAN, then larger amounts of data would have to be split into multiple messages. Small command responses could be returned directly in the expected ARP reply, but large texts would need to be segmented and returned in the form of unprompted ARP request messages. </p>
+<p>Sudden bursts of ARP requests might look suspicious to an observer, so the communication tool might need to mimic natural ARP refresh behaviors and transmit the segments steadily over a longer time period. Another interesting research question would be how different operating systems and network stacks behave in this regard.</p>
+<p>Adding encryption could keep the communications private. If a network capture includes Ethernet padding, then the non-zero bytes would still be visible though.</p>
+                    <div class="article-meta">
+                        <section class="article-share-section">
+                            <a href="https://twitter.com/intent/tweet?text=18%20Bytes%20to%20Spare%20-%20Smuggling%20Data%20in%20Ethernet%20Padding%20https%3A%2F%2Fsecoats.github.io%2Fposts%2Fethernet_padding_chat.html" class="btn btn--twitter" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Twitter"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i><span> Twitter</span></a>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fsecoats.github.io%2Fposts%2Fethernet_padding_chat.html" class="btn btn--facebook" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on Facebook"><i class="fab fa-fw fa-facebook" aria-hidden="true"></i><span> Facebook</span></a>
+                            <a href="https://www.linkedin.com/shareArticle?mini=true&url=https%3A%2F%2Fsecoats.github.io%2Fposts%2Fethernet_padding_chat.html" class="btn btn--linkedin" onclick="window.open(this.href, 'window', 'left=20,top=20,width=500,height=500,toolbar=1,resizable=0'); return false;" title="Share on LinkedIn"><i class="fab fa-fw fa-linkedin" aria-hidden="true"></i><span> LinkedIn</span></a>
+                          </section>
+                        <section class="article-meta-section">
+                            <strong><i class="fas fa-fw fa-tags" aria-hidden="true"></i> Tags: </strong>
+                            <span itemprop="keywords">
+                                <a href="/tags.html#network" class="article-tag" rel="tag">network</a><span class="sep"> </span>
+                                <a href="/tags.html#protocol" class="article-tag" rel="tag">protocol</a><span class="sep"> </span>
+                                <a href="/tags.html#linux" class="article-tag" rel="tag">linux</a><span class="sep"> </span>
+                                <a href="/tags.html#python" class="article-tag" rel="tag">python</a><span class="sep"> </span>
+                                <a href="/tags.html#overview" class="article-tag" rel="tag">overview</a><span class="sep"> </span>
+                            </span>
+                        </section>
+                        <section class="article-meta-section">
+                            <strong><i class="fas fa-fw fa-folder-open" aria-hidden="true"></i> Categories: </strong>
+                            <span itemprop="keywords">
+                                <a href="/categories.html#tutorial" class="article-tag" rel="tag">tutorial</a>
+                                <a href="/categories.html#programming" class="article-tag" rel="tag">programming</a>
+                            </span>
+                        </section>
+                        <section class="article-meta-section">
+                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2024-12-17 12:00:00-04:00">December 17, 2024</time></span>
+                    
+                        </section> 
+                        <section class="article-meta-section">
+                            
+                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2026-12-12 18:00:00-04:00">December 12, 2026</time></span>
+                        </section>
+                    </div>
+                </article>
+            </main>
+            <div id="footerbar">
+                <footer class="wrapper">
+                    <div class="footer-info">
+                        <ul class="social-icons">
+    <li><a href="https://github.com/secoats" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-github" aria-hidden="true"></i> GitHub</a></li>
+    <!--<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>-->
+    <li><a href="https://twitter.com/cybercereals" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i> Twitter</a></li>
+</ul>
+<div class="copyright-notice">© 2021-2026 secoats</div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+        <script src="/assets/js/main.js"></script>
+    </body>
+</html>

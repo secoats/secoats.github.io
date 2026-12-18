@@ -43,34 +43,33 @@
                         <span class="article-meta-reading-time"><i class="far fa-clock" aria-hidden="true"></i> 24 minute read</span> - <span class="article-meta-published">December 08, 2020</span>
                     </p>
                     <p>A <a href="https://en.wikipedia.org/wiki/Packet_analyzer">network sniffer</a> allows you to intercept, log and analyze network traffic.</p>
-<p>In this tutorial we will build one from scratch in python3, using only standard libraries.</p>
+<p>In this tutorial we will build one from scratch in python3, using only standard libraries. For this tutorial we will work on Linux. </p>
 <p>If you are just looking for a good sniffer, then you should probably use <a href="https://www.tcpdump.org/">tcpdump</a> (terminal) or <a href="https://www.wireshark.org/">Wireshark</a> (GUI). We are kind of reinventing the wheel here. The point of this tutorial is to take a (somewhat) deep dive into the network stack.</p>
 <p>If you have fun building things yourself, or if you like to be able to turn every little knob, then this program-along tutorial is for you.  </p>
 <p>I expect you to have a basic understanding of the <a href="https://en.wikipedia.org/wiki/OSI_model">ISO/OSI</a> (or <a href="https://en.wikipedia.org/wiki/Internet_protocol_suite">TCP/IP</a>) network model and beginner tier Python3 skills. We will write this application on Linux since it gives us greater freedom when it comes to sniffing low level traffic.</p>
 <h2 id="ingredients">Ingredients<a class="headerlink" href="#ingredients" title="Permanent link"> </a></h2>
-<p>All we really need for this is access to a raw socket. Which the Python3 <code>socket</code> API happily provides us with (requires root priviliges):</p>
+<p>Linux exposes Ethernet frames through an <code>AF_PACKET</code> raw socket. Creating one requires <code>CAP_NET_RAW</code>, which is normally available when running as root:</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">socket</span>
-<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_RAW</span><span class="p">,</span> <span class="nb">filter</span><span class="p">)</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_PACKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_RAW</span><span class="p">,</span> <span class="n">protocol</span><span class="p">)</span>
 </code></pre></div></div></div>
-<p>You will notice the third parameter <code>filter</code>, which determines which kind of packets we will receive from the network interface.</p>
+<p>The third parameter is the Ethernet protocol number in network byte order.</p>
 <p>If you are on Linux, then a quick look into <code>/usr/include/linux/if_ether.h</code> gives us a list of the available values for this filter. Under the section "Non DIX types..." we find the following:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="cp">#define ETH_P_802_3 0x0001  </span><span class="cm">/* Dummy type for 802.3 frames  */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_AX25  0x0002  </span><span class="cm">/* Dummy protocol id for AX.25  */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_ALL   0x0003  </span><span class="cm">/* Every packet (be careful!!!) */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_802_2 0x0004  </span><span class="cm">/* 802.2 frames         */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_SNAP  0x0005  </span><span class="cm">/* Internal only        */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_DDCMP     0x0006  </span><span class="cm">/* DEC DDCMP: Internal only     */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_WAN_PPP   0x0007  </span><span class="cm">/* Dummy type for WAN PPP frames*/</span><span class="cp"></span>
-<span class="cp">#define ETH_P_PPP_MP    0x0008  </span><span class="cm">/* Dummy type for PPP MP frames */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_LOCALTALK 0x0009  </span><span class="cm">/* Localtalk pseudo type    */</span><span class="cp"></span>
-<span class="cp">#define ETH_P_CAN   0x000C  </span><span class="cm">/* CAN: Controller Area Network */</span><span class="cp"></span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="cp">#define ETH_P_802_3 0x0001  </span><span class="cm">/* Dummy type for 802.3 frames  */</span>
+<span class="cp">#define ETH_P_AX25  0x0002  </span><span class="cm">/* Dummy protocol id for AX.25  */</span>
+<span class="cp">#define ETH_P_ALL   0x0003  </span><span class="cm">/* Every packet (be careful!!!) */</span>
+<span class="cp">#define ETH_P_802_2 0x0004  </span><span class="cm">/* 802.2 frames         */</span>
+<span class="cp">#define ETH_P_SNAP  0x0005  </span><span class="cm">/* Internal only        */</span>
+<span class="cp">#define ETH_P_DDCMP     0x0006  </span><span class="cm">/* DEC DDCMP: Internal only     */</span>
+<span class="cp">#define ETH_P_WAN_PPP   0x0007  </span><span class="cm">/* Dummy type for WAN PPP frames*/</span>
+<span class="cp">#define ETH_P_PPP_MP    0x0008  </span><span class="cm">/* Dummy type for PPP MP frames */</span>
+<span class="cp">#define ETH_P_LOCALTALK 0x0009  </span><span class="cm">/* Localtalk pseudo type    */</span>
+<span class="cp">#define ETH_P_CAN   0x000C  </span><span class="cm">/* CAN: Controller Area Network */</span>
 <span class="cp">#...</span>
 </code></pre></div></div></div>
 <p>For our purposes we will use <code>ETH_P_ALL 0x0003</code>. And of course we promise to be careful ;)</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="n">ETH_P_ALL</span> <span class="o">=</span> <span class="mh">0x03</span>
-<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_RAW</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">htons</span><span class="p">(</span><span class="n">ETH_P_ALL</span><span class="p">))</span>
+<span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_PACKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_RAW</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">htons</span><span class="p">(</span><span class="n">ETH_P_ALL</span><span class="p">))</span>
 </code></pre></div></div></div>
-<p>Getting access to a raw socket on Windows is a bit more complicated, so we will work on *nix for now.</p>
 <h3 id="struct">Struct<a class="headerlink" href="#struct" title="Permanent link"> </a></h3>
 <p>For plucking apart the bytes that we will receive we can use another Python3 standard library called <code>struct</code>.</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">struct</span>
@@ -113,7 +112,7 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <th>MAC Destination</th>
 <th>MAC Source</th>
 <th>Ethertype</th>
-<th>Payload</th>
+<th>Payload and Padding</th>
 <th class="stripes-bg">Frame Check 32‑bit CRC</th>
 </thead>
 <tr>
@@ -124,17 +123,17 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <td class="stripes-bg">4 Bytes</td>
 </tr>
 </table>
-<p>Python "raw" ethernet sockets will hand over ethernet frames <strong>minus the 4 bytes checksum</strong> at the end.</p>
+<p>Ethernet captures commonly omit the four-byte frame check sequence (FCS). Whether the FCS or padding is visible depends on the interface, driver, and capture point. This was the case in my tests, but it might differ for you.</p>
 <p>So to put it simply, we will receive:</p>
 <ul>
 <li>6 bytes destination MAC Address</li>
 <li>6 bytes source MAC Address</li>
 <li>2 bytes Ethernet Type Identifier (payload protocol)</li>
-<li>46‑1500 bytes payload</li>
+<li>46‑1500 bytes payload, possibly followed by Ethernet padding</li>
 </ul>
 <p>The minimum ethernet frame length is 64 bytes in total (14 bytes header + 46 bytes payload + 4 bytes checksum).</p>
 <p>Payloads that are smaller than 46 bytes will be padded with zeroed (0x00) bytes at the end.</p>
-<p>The python socket will automatically add/remove the 4 bytes checksum at the end and it will also automatically add/remove the 0x00 padding at the end of your payload. So be aware of that when you write your code, you might receive less than 60 bytes because there was padding and it has already been removed.</p>
+<p>Python does not add or strip the FCS or padding. Captured bytes can be shorter than the on-wire minimum. When padding is present, the <a href="https://www.rfc-editor.org/rfc/rfc894.html">IPv4 Total Length field</a> marks where the IP packet ends. The parser below assumes untagged Ethernet II headers.</p>
 <p>Now let's turn what we have learned into code.</p>
 <p>Save this as <code>sniffer.py</code>:</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="ch">#!/usr/bin/env python3</span>
@@ -168,12 +167,12 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <p>If your test network is already pretty noisy, then you might want to bind the socket to your loopback interface (here named <code>'lo'</code>) for now. That would ensure that you only receive localhost traffic.</p>
 <p>But enough about interfaces, let's get back to our sniffer.</p>
 <p>If we run our code with <code>sudo python3 sniffer.py</code> and open google.com in a web browser, then we will see an output like this:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$ sudo python3 sniffer.py
-<span class="o">[</span> Frame - Dest: b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span> Source: b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span> Source: b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span> Source: b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span> Source: b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span> Source: b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$<span class="w"> </span>sudo<span class="w"> </span>python3<span class="w"> </span>sniffer.py
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span>b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span>b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span>b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span>b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span>b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span>b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span>b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span>b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span>b<span class="s2">"\x08\x00'\xa9\xd9b"</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span>b<span class="s2">"\x08\x00'~\x88\x1f"</span><span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
 <span class="c1"># Press CTRL+C to kill the sniffer</span>
 </code></pre></div></div></div>
 <p>Now that seems to work as intended, but the output of the Ethernet MAC addresses is not exactly pretty. </p>
@@ -206,12 +205,12 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[ Frame - Dest: </span><span class="si">{</span><span class="n">mac_to_str</span><span class="p">(</span><span class="n">dest_mac</span><span class="p">)</span><span class="si">}</span><span class="s2">; Source: </span><span class="si">{</span><span class="n">mac_to_str</span><span class="p">(</span><span class="n">src_mac</span><span class="p">)</span><span class="si">}</span><span class="s2">; EtherType: </span><span class="si">{</span><span class="nb">hex</span><span class="p">(</span><span class="n">ethertype</span><span class="p">)</span><span class="si">}</span><span class="s2"> ]"</span><span class="p">)</span>
 </code></pre></div></div></div>
 <p>We get a nicer print-out:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$ sudo python3 sniffer.py 
-<span class="o">[</span> Frame - Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
-<span class="o">[</span> Frame - Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> EtherType: 0x800 <span class="o">]</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$<span class="w"> </span>sudo<span class="w"> </span>python3<span class="w"> </span>sniffer.py<span class="w"> </span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Frame<span class="w"> </span>-<span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>EtherType:<span class="w"> </span>0x800<span class="w"> </span><span class="o">]</span>
 </code></pre></div></div></div>
 <p>Now we can see the MAC addresses of my two VM's. My kali box <code>08-00-27-7e-88-1f</code> and the router VM <code>08-00-27-a9-d9-62</code> talking with each other.</p>
 <p>But what is with that EtherType <code>0x800</code>?</p>
@@ -283,13 +282,13 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <li>network_constants.py</li>
 </ul>
 <p>And our print-outs should look somewhat like this:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$ sudo python3 sniffer.py 
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">52</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">52</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">56</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">56</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">72</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">84</span> <span class="o">]</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$<span class="w"> </span>sudo<span class="w"> </span>python3<span class="w"> </span>sniffer.py<span class="w"> </span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">56</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">56</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">72</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">84</span><span class="w"> </span><span class="o">]</span>
 </code></pre></div></div></div>
 <h2 id="l3-ipv4">L3: IPv4<a class="headerlink" href="#l3-ipv4" title="Permanent link"> </a></h2>
 <p>Now that we have taken care of Ethernet we can take a look at one of the protocols that will most likely contain valuable information.</p>
@@ -309,7 +308,7 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <tr>
 <td>Version &amp; IHL</td>
 <td>DSCP &amp; ECN</td>
-<td "="" colspan="2">Total Length</td>
+<td colspan="2">Total Length</td>
 </tr>
 </table>
 <table class="protocol">
@@ -453,7 +452,7 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <h3 id="ip-header-length">IP Header Length<a class="headerlink" href="#ip-header-length" title="Permanent link"> </a></h3>
 <p>The Internet Header Length (IHL) determines the length of the IPv4 header.</p>
 <p>The default (minimum) value is 5, which seems a bit inexplicable. But if we read the specification (or wikipedia), then we can figure out that we have to multiply it by 4 and then we get the actual header length: </p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="mi">5</span> <span class="n">x</span> <span class="mi">4</span> <span class="n">Bytes</span> <span class="o">=</span> <span class="mi">20</span> <span class="n">Bytes</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>5 x 4 Bytes = 20 Bytes
 </code></pre></div></div></div>
 <p>This matches the Byte Table I have shown you above. This also means the (optional) Options field, if it exists, always has to be a multiple of 4 bytes (32 bits).</p>
 <h3 id="parsing-ipv4">Parsing IPv4<a class="headerlink" href="#parsing-ipv4" title="Permanent link"> </a></h3>
@@ -622,26 +621,26 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
         <span class="nb">print</span><span class="p">(</span><span class="s2">"└─ "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">ipv4</span><span class="p">))</span>
 </code></pre></div></div></div>
 <p>Let's run it and visit google.com in our browser again:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$ sudo python3 sniffer.py
-<span class="o">[</span> Ethernet - 0x806 Address Resolution Protocol <span class="o">(</span>ARP<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">28</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x806 Address Resolution Protocol <span class="o">(</span>ARP<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">46</span> <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">280</span> <span class="o">]</span>
-└─ <span class="o">[</span> IPV4 - Proto: 0x6 TCP<span class="p">;</span> Source: <span class="m">10</span>.0.2.4<span class="p">;</span> Dest: <span class="m">172</span>.217.16.196 <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">83</span> <span class="o">]</span>
-└─ <span class="o">[</span> IPV4 - Proto: 0x6 TCP<span class="p">;</span> Source: <span class="m">10</span>.0.2.4<span class="p">;</span> Dest: <span class="m">172</span>.217.16.196 <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">52</span> <span class="o">]</span>
-└─ <span class="o">[</span> IPV4 - Proto: 0x6 TCP<span class="p">;</span> Source: <span class="m">172</span>.217.16.196<span class="p">;</span> Dest: <span class="m">10</span>.0.2.4 <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Dest: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Len: <span class="m">199</span> <span class="o">]</span>
-└─ <span class="o">[</span> IPV4 - Proto: 0x6 TCP<span class="p">;</span> Source: <span class="m">172</span>.217.16.196<span class="p">;</span> Dest: <span class="m">10</span>.0.2.4 <span class="o">]</span>
-<span class="o">[</span> Ethernet - 0x800 Internet Protocol version <span class="m">4</span> <span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span> Source: <span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span> Dest: <span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span> Len: <span class="m">52</span> <span class="o">]</span>
-└─ <span class="o">[</span> IPV4 - Proto: 0x6 TCP<span class="p">;</span> Source: <span class="m">10</span>.0.2.4<span class="p">;</span> Dest: <span class="m">172</span>.217.16.196 <span class="o">]</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:/tmp/blub$<span class="w"> </span>sudo<span class="w"> </span>python3<span class="w"> </span>sniffer.py
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x806<span class="w"> </span>Address<span class="w"> </span>Resolution<span class="w"> </span>Protocol<span class="w"> </span><span class="o">(</span>ARP<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">28</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x806<span class="w"> </span>Address<span class="w"> </span>Resolution<span class="w"> </span>Protocol<span class="w"> </span><span class="o">(</span>ARP<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">46</span><span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">280</span><span class="w"> </span><span class="o">]</span>
+└─<span class="w"> </span><span class="o">[</span><span class="w"> </span>IPV4<span class="w"> </span>-<span class="w"> </span>Proto:<span class="w"> </span>0x6<span class="w"> </span>TCP<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">10</span>.0.2.4<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">172</span>.217.16.196<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">83</span><span class="w"> </span><span class="o">]</span>
+└─<span class="w"> </span><span class="o">[</span><span class="w"> </span>IPV4<span class="w"> </span>-<span class="w"> </span>Proto:<span class="w"> </span>0x6<span class="w"> </span>TCP<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">10</span>.0.2.4<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">172</span>.217.16.196<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">]</span>
+└─<span class="w"> </span><span class="o">[</span><span class="w"> </span>IPV4<span class="w"> </span>-<span class="w"> </span>Proto:<span class="w"> </span>0x6<span class="w"> </span>TCP<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">172</span>.217.16.196<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">10</span>.0.2.4<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">199</span><span class="w"> </span><span class="o">]</span>
+└─<span class="w"> </span><span class="o">[</span><span class="w"> </span>IPV4<span class="w"> </span>-<span class="w"> </span>Proto:<span class="w"> </span>0x6<span class="w"> </span>TCP<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">172</span>.217.16.196<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">10</span>.0.2.4<span class="w"> </span><span class="o">]</span>
+<span class="o">[</span><span class="w"> </span>Ethernet<span class="w"> </span>-<span class="w"> </span>0x800<span class="w"> </span>Internet<span class="w"> </span>Protocol<span class="w"> </span>version<span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="o">(</span>IPv4<span class="o">)</span><span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">08</span>-00-27-7e-88-1f<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">08</span>-00-27-a9-d9-62<span class="p">;</span><span class="w"> </span>Len:<span class="w"> </span><span class="m">52</span><span class="w"> </span><span class="o">]</span>
+└─<span class="w"> </span><span class="o">[</span><span class="w"> </span>IPV4<span class="w"> </span>-<span class="w"> </span>Proto:<span class="w"> </span>0x6<span class="w"> </span>TCP<span class="p">;</span><span class="w"> </span>Source:<span class="w"> </span><span class="m">10</span>.0.2.4<span class="p">;</span><span class="w"> </span>Dest:<span class="w"> </span><span class="m">172</span>.217.16.196<span class="w"> </span><span class="o">]</span>
 </code></pre></div></div></div>
 <p>It works, we can see my Kali VM (10.0.2.4) communicating with a google server (172.217.16.196).</p>
 <p>But this becomes a bit of a white snowstorm of text. Let us add some colors.</p>
 <p>Most modern terminals on Linux and Windows support colored text printing:</p>
 <div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="n">kali</span><span class="nd">@kali</span><span class="p">:</span><span class="o">~</span><span class="err">$</span> <span class="n">python3</span>
-<span class="n">Python</span> <span class="mf">3.8</span><span class="o">.</span><span class="mi">3</span> <span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="n">May</span> <span class="mi">14</span> <span class="mi">2020</span><span class="p">,</span> <span class="mi">11</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">12</span><span class="p">)</span> 
-<span class="p">[</span><span class="n">GCC</span> <span class="mf">9.3</span><span class="o">.</span><span class="mi">0</span><span class="p">]</span> <span class="n">on</span> <span class="n">linux</span>
+<span class="n">Python</span> <span class="mf">3.8.3</span> <span class="p">(</span><span class="n">default</span><span class="p">,</span> <span class="n">May</span> <span class="mi">14</span> <span class="mi">2020</span><span class="p">,</span> <span class="mi">11</span><span class="p">:</span><span class="mi">03</span><span class="p">:</span><span class="mi">12</span><span class="p">)</span> 
+<span class="p">[</span><span class="n">GCC</span> <span class="mf">9.3.0</span><span class="p">]</span> <span class="n">on</span> <span class="n">linux</span>
 <span class="n">Type</span> <span class="s2">"help"</span><span class="p">,</span> <span class="s2">"copyright"</span><span class="p">,</span> <span class="s2">"credits"</span> <span class="ow">or</span> <span class="s2">"license"</span> <span class="k">for</span> <span class="n">more</span> <span class="n">information</span><span class="o">.</span>
 <span class="o">&gt;&gt;&gt;</span>
 <span class="o">&gt;&gt;&gt;</span> <span class="n">REDC</span> <span class="o">=</span> <span class="s1">'</span><span class="se">\33</span><span class="s1">[31m'</span>
@@ -712,7 +711,7 @@ For an unsigned long long (eight bytes) it is <code>Q</code></p>
 <td colspan="2">Checksum</td>
 </tr>
 </table>
-<p>The checksum is optional when used with IPv4 and mandatory when used with IPv6.<br/>
+<p>The checksum is optional when used with IPv4 and generally required with IPv6. 
 The Source Port can be unused, but the Destination Port is required.</p>
 <p>Source Port and Checksum are all 0x00 if unused. So the length of the header should be consistent either way.</p>
 <p>The length field is for the total datagram (header + payload).</p>
@@ -765,9 +764,9 @@ The Source Port can be unused, but the Destination Port is required.</p>
             <span class="n">udp</span> <span class="o">=</span> <span class="n">UDP</span><span class="p">(</span><span class="n">ipv4</span><span class="o">.</span><span class="n">PAYLOAD</span><span class="p">)</span>
             <span class="nb">print</span><span class="p">(</span><span class="n">yellow</span><span class="p">(</span><span class="s2">"   └─ "</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">udp</span><span class="p">)))</span>
 </code></pre></div></div></div>
-<p>We can trigger a UDP communication by performing a random DNS request to a public DNS server (e.g. 8.8.8.8 or 1.1.1.1).</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:~$ host -t txt <span class="m">8</span>.8.8.8
-<span class="m">8</span>.8.8.8.in-addr.arpa domain name pointer dns.google.
+<p>We can generate some example UDP traffic by requesting a reverse DNS lookup for 8.8.8.8. The second address selects the DNS server, and <code>host</code> sends the query over UDP by default. To use a different resolver for the same lookup, run <code>host 8.8.8.8 1.1.1.1</code>.</p>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code>kali@kali:~$<span class="w"> </span>host<span class="w"> </span><span class="m">8</span>.8.8.8<span class="w"> </span><span class="m">8</span>.8.8.8
+<span class="m">8</span>.8.8.8.in-addr.arpa<span class="w"> </span>domain<span class="w"> </span>name<span class="w"> </span>pointer<span class="w"> </span>dns.google.
 </code></pre></div></div></div>
 <p><div class="breaker breaker-image"><div class="repairman"><img alt="DNS UDP Datagrams" src="/assets/img/sniffer_30_udp.png"/></div></div></p>
 <p>This seems to have worked. The standard DNS server port is 53 by the way.</p>
@@ -1104,7 +1103,7 @@ The Source Port can be unused, but the Destination Port is required.</p>
 <p>That should do it.</p>
 <p>For instance, now we can capture the entirety of an HTTP communication.</p>
 <p>Let's send an HTTP request to the W3C website:</p>
-<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="nb">echo</span> -e <span class="s2">"GET / HTTP/1.0\r\n\r\n"</span> <span class="p">|</span> nc www.w3.org <span class="m">80</span>
+<div class="breaker"><div class="repairman"><div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span>-e<span class="w"> </span><span class="s2">"GET / HTTP/1.0\r\n\r\n"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>nc<span class="w"> </span>www.w3.org<span class="w"> </span><span class="m">80</span>
 </code></pre></div></div></div>
 <p>This is how the capture looks like:</p>
 <p><div class="breaker breaker-image"><div class="repairman"><img alt="Sniffing UDP and TCP" src="/assets/img/sniffer_60_tcp_full.png"/></div></div></p>
@@ -1182,12 +1181,12 @@ The Source Port can be unused, but the Destination Port is required.</p>
                             </span>
                         </section>
                         <section class="article-meta-section">
-                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2020-12-08 19:34:30">December 08, 2020</time></span>
+                            <span style="margin-right:1em;"><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Published:</strong> <time datetime="2020-12-08 15:34:30-04:00">December 08, 2020</time></span>
                     
                         </section> 
                         <section class="article-meta-section">
                             
-                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2021-02-22 17:34:30">February 22, 2021</time></span>
+                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2026-11-24 21:57:45+01:00">November 24, 2026</time></span>
                         </section>
                     </div>
                 </article>
@@ -1200,7 +1199,7 @@ The Source Port can be unused, but the Destination Port is required.</p>
     <!--<li><a href="/feed.xml"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> Feed</a></li>-->
     <li><a href="https://twitter.com/cybercereals" rel="nofollow noopener noreferrer"><i class="fab fa-fw fa-twitter" aria-hidden="true"></i> Twitter</a></li>
 </ul>
-<div class="copyright-notice">© 2021 secoats</div>
+<div class="copyright-notice">© 2021-2026 secoats</div>
                     </div>
                 </footer>
             </div>
