@@ -1,7 +1,7 @@
 ---
 title: "Fun with ARP - A Look at the Protocol"
 published: 2022-01-24T12:00:00-04:00
-updated: 2022-01-27T12:00:00-04:00
+updated: 2026-12-08T16:49:59+01:00
 categories:
   - tutorial
   - programming
@@ -48,7 +48,7 @@ Print ARP table on Windows (cmd):
 
 ```bash
 # On Host "Bert"
-# MAC: 08-00-27-aa-aa-aa
+# MAC: 08-00-27-bb-bb-bb
 # IPv4: 10.0.0.2
 C:\Users\Bert> arp -a
 
@@ -128,7 +128,7 @@ You might have noticed that in this process there is no mechanism that would ens
 
 Similarly you can also usually **update the tables of other hosts** simply by **sending them an ARP Request**. In that Request you can pretend to speak for any IPv4 address. This will usually also overwrite any existing dynamic ARP table entries for that IPv4 address.
 
-Depending on the implementation of ARP, an **unsolicited ARP Reply** might have the same effect. "Unsolicited" means the target host never sent out an ARP Request that would warrant the ARP Reply. From my experience most Linux distributions usually ignore unsolicited Reply messages. Same with modern Windows versions. But the pfSense (FreeBSD) VM used below did accept them and updated their table accordingly.
+An **unsolicited ARP Reply** arrives without a matching ARP Request. In my tests, the Debian 11 and Windows 11 VMs did not add a cache entry from the unsolicited replies I sent. The pfSense VM did. Creating a new entry and updating an existing entry are separate behaviors, and the results can depend on the operating system and its configuration.
 
 
 The two methods mentioned above are commonly exploited in the form of **man-in-the-middle attacks**, usually referred to as **"ARP Spoofing"** or "ARP cache poisoning". For example this can be used to read unencrypted network traffic, exploit trust relationships based on IP addresses or denial of service (DoS).
@@ -139,8 +139,7 @@ One strategy is to **manually set static ARP entries** in the ARP tables of all 
 
 Other strategies involve **automatic detection systems** for suspicious ARP activity. For example [arpwatch](https://en.wikipedia.org/wiki/Arpwatch) or [ArpON](https://en.wikipedia.org/wiki/ArpON) to name some free ones.
 
-
-When you **manually look** for indications of spoofing, then an obvious hint is the existence of **several IPv4 addresses associated with the same MAC address**. This must not *necessarily* mean there is spoofing going on, but it is a pretty good indicator. An easy way for an attacker to circumvent this is to use a fictional MAC address for spoofing and relaying. Alternatively an attacker could deactivate dynamic ARP on their host before connecting to the network. They could also just wait for existing ARP entries to time out before starting the spoofing after deactivating dynamic ARP.
+When you **manually look** for indications of spoofing, you might notice **several IPv4 addresses associated with the same MAC address**. That can happen for perfectly ordinary reasons. For example, a host can have more than one IPv4 address on the same interface. In our example, a better clue would be if the MAC address for the Gateway suddenly changed from the one we saw earlier.
 
 
 ## Implementation Differences
@@ -572,7 +571,7 @@ Now we start the Alf VM (Debian Linux 11) while having the ARP listener still ru
 
 ![Alf's ARP Announcements](/assets/img/01_middleman_alf_started_arp_announcement.png)
 
-An **ARP Announcement** looks like a regular ARP Request directed at the broadcast MAC address `FF:FF:FF:FF:FF:FF`, but the source IPv4 address (SPA) will be the same as the target ipv4 address (TPA). So SPA = TPA. Depending on the implementation the source and target MAC address might also be the same, but that is not required.
+An **ARP Announcement** looks like a regular ARP Request directed at the broadcast MAC address `FF:FF:FF:FF:FF:FF`, but the sender IPv4 address (SPA) is the same as the target IPv4 address (TPA). So SPA = TPA. The target MAC address inside the ARP message (THA) is a separate field and should be set to all zeroes. [RFC 5227, section 2.3](https://www.rfc-editor.org/rfc/rfc5227.html#section-2.3)
 
 Other hosts can **take the two source addresses and update their ARP Tables** accordingly. 
 
@@ -593,7 +592,7 @@ When we start Bert (Windows 11) we will also see ARP Announcements during startu
 
 ![Bert's ARP Probes and Announcements](/assets/img/03_middleman_bert_arp_annoucement.png)
 
-The first kind has the SPA (IPv4 address) set to `0.0.0.0`, but otherwise looks like a regular ARP Announcement. This is called an **ARP Probe**. Because the source IPv4 address is set to all zeroes it is not intended to update the ARP entries of other hosts. It's purpose is merely to check whether there is already a host with the desired IPv4 address in the network. If a Reply is received, then this would indicate an IP address conflict. If no Replies are received, then the address is assumed to be available.
+The first kind has the SPA (sender IPv4 address) set to `0.0.0.0`. This is called an **ARP Probe**. The target IPv4 address is the one the host wants to use. By setting its own sender address to zero, the host can ask about that address without claiming it yet. A Reply can reveal a conflict, but so can another host probing for the same address at the same time. If the host sees no conflict while probing, it can go ahead and announce the address. [RFC 5227, section 2.1](https://www.rfc-editor.org/rfc/rfc5227.html#section-2.1)
 
 The second kind is once again a regular ARP Announcement with `SPA = TPA`, both fields set to the interface IPv4 address (here `10.0.0.2`). Just like Alf's ARP Announcements.
 

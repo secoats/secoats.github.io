@@ -1,7 +1,7 @@
 ---
 title: "Tutorial: Build a Network Sniffer From Scratch"
 published: 2020-12-08T15:34:30-04:00
-updated: 2021-02-22T13:34:30-04:00
+updated: 2026-11-24T21:57:45+01:00
 categories:
   - tutorial
 tags:
@@ -14,7 +14,7 @@ summary: A sniffer allows you to intercept, log and analyze network traffic. In 
 
 A [network sniffer](https://en.wikipedia.org/wiki/Packet_analyzer) allows you to intercept, log and analyze network traffic.
 
-In this tutorial we will build one from scratch in python3, using only standard libraries.
+In this tutorial we will build one from scratch in python3, using only standard libraries. For this tutorial we will work on Linux. 
 
 If you are just looking for a good sniffer, then you should probably use [tcpdump](https://www.tcpdump.org/) (terminal) or [Wireshark](https://www.wireshark.org/) (GUI). We are kind of reinventing the wheel here. The point of this tutorial is to take a (somewhat) deep dive into the network stack.
 
@@ -24,14 +24,14 @@ I expect you to have a basic understanding of the [ISO/OSI](https://en.wikipedia
 
 ## Ingredients
 
-All we really need for this is access to a raw socket. Which the Python3 `socket` API happily provides us with (requires root priviliges):
+Linux exposes Ethernet frames through an `AF_PACKET` raw socket. Creating one requires `CAP_NET_RAW`, which is normally available when running as root:
 
 ```python
 import socket
-s = socket.socket(socket.AF_INET, socket.SOCK_RAW, filter)
+s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, protocol)
 ```
 
-You will notice the third parameter `filter`, which determines which kind of packets we will receive from the network interface.
+The third parameter is the Ethernet protocol number in network byte order.
 
 If you are on Linux, then a quick look into `/usr/include/linux/if_ether.h` gives us a list of the available values for this filter. Under the section "Non DIX types..." we find the following:
 
@@ -53,10 +53,8 @@ For our purposes we will use `ETH_P_ALL	0x0003`. And of course we promise to be 
 
 ```python
 ETH_P_ALL = 0x03
-s = socket.socket(socket.AF_INET, socket.SOCK_RAW, socket.htons(ETH_P_ALL))
+s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(ETH_P_ALL))
 ```
-
-Getting access to a raw socket on Windows is a bit more complicated, so we will work on *nix for now.
 
 
 ### Struct
@@ -118,7 +116,7 @@ If we check the wikipedia article for ["Ethernet Frame"](https://en.wikipedia.or
     <th>MAC Destination</th>
     <th>MAC Source</th>
     <th>Ethertype</th>
-    <th>Payload</th>
+    <th>Payload and Padding</th>
     <th class="stripes-bg">Frame Check 32‑bit CRC</th>
   </thead>
   <tr>
@@ -131,20 +129,20 @@ If we check the wikipedia article for ["Ethernet Frame"](https://en.wikipedia.or
   </table>
 
 
-Python "raw" ethernet sockets will hand over ethernet frames **minus the 4 bytes checksum** at the end.
+Ethernet captures commonly omit the four-byte frame check sequence (FCS). Whether the FCS or padding is visible depends on the interface, driver, and capture point. This was the case in my tests, but it might differ for you.
 
 So to put it simply, we will receive:
 
 * 6 bytes destination MAC Address
 * 6 bytes source MAC Address
 * 2 bytes Ethernet Type Identifier (payload protocol)
-* 46‑1500 bytes payload
+* 46‑1500 bytes payload, possibly followed by Ethernet padding
 
 The minimum ethernet frame length is 64 bytes in total (14 bytes header + 46 bytes payload + 4 bytes checksum).
 
 Payloads that are smaller than 46 bytes will be padded with zeroed (0x00) bytes at the end.
 
-The python socket will automatically add/remove the 4 bytes checksum at the end and it will also automatically add/remove the 0x00 padding at the end of your payload. So be aware of that when you write your code, you might receive less than 60 bytes because there was padding and it has already been removed.
+Python does not add or strip the FCS or padding. Captured bytes can be shorter than the on-wire minimum. When padding is present, the [IPv4 Total Length field](https://www.rfc-editor.org/rfc/rfc894.html) marks where the IP packet ends. The parser below assumes untagged Ethernet II headers.
 
 Now let's turn what we have learned into code.
 
@@ -369,7 +367,7 @@ Sadly the IPv4 header is a bit more complex than the nice and boring Ethernet he
   <tr>
     <td>Version & IHL</td>
     <td>DSCP & ECN</td>
-    <td colspan="2"">Total Length</td>
+    <td colspan="2">Total Length</td>
   </tr>
 </table>
 <table class="protocol">
@@ -529,7 +527,7 @@ The Internet Header Length (IHL) determines the length of the IPv4 header.
 
 The default (minimum) value is 5, which seems a bit inexplicable. But if we read the specification (or wikipedia), then we can figure out that we have to multiply it by 4 and then we get the actual header length: 
 
-```python
+```text
 5 x 4 Bytes = 20 Bytes
 ```
 
@@ -854,7 +852,7 @@ You know the drill at this point:
   </tr>
 </table>
 
-The checksum is optional when used with IPv4 and mandatory when used with IPv6.  
+The checksum is optional when used with IPv4 and generally required with IPv6. 
 The Source Port can be unused, but the Destination Port is required.
 
 Source Port and Checksum are all 0x00 if unused. So the length of the header should be consistent either way.
@@ -919,10 +917,10 @@ while True:
 
 ```
 
-We can trigger a UDP communication by performing a random DNS request to a public DNS server (e.g. 8.8.8.8 or 1.1.1.1).
+We can generate some example UDP traffic by requesting a reverse DNS lookup for 8.8.8.8. The second address selects the DNS server, and `host` sends the query over UDP by default. To use a different resolver for the same lookup, run `host 8.8.8.8 1.1.1.1`.
 
 ```bash
-kali@kali:~$ host -t txt 8.8.8.8
+kali@kali:~$ host 8.8.8.8 8.8.8.8
 8.8.8.8.in-addr.arpa domain name pointer dns.google.
 ```
 

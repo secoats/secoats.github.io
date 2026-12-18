@@ -1,7 +1,7 @@
 ---
 title: "18 Bytes to Spare - Smuggling Data in Ethernet Padding"
 published: 2024-12-17T12:00:00-04:00
-updated: 2024-12-17T12:00:00-04:00
+updated: 2026-12-12T18:00:00-04:00
 categories:
   - tutorial
   - programming
@@ -86,7 +86,7 @@ This screenshot is from arp_beta. The left terminal is in sending mode, the righ
 
 So it worked in VirtualBox. The next question was: Would the padding survive a trip over a physical Ethernet link, or would a network adapter or driver overwrite it with zeros? 
 
-I connected a Raspberry Pi 5 to an old Thinkpad (running Ubuntu) with an Ethernet cable in order to find out. I manually set IP addresses and made sure the links were showing as UP when typing `ip addr` in a terminal.
+I connected a Raspberry Pi 5 to an old ThinkPad (running Ubuntu) with an Ethernet cable in order to find out. I manually set IP addresses and made sure the links were showing as UP when typing `ip addr` in a terminal.
 
 ![Making sure it also works outside of VirtualBox](/assets/img/arpchat_03_CENSORED_netbook_receive_from_pi_works.png)
 
@@ -101,7 +101,7 @@ In case you are curious, here are the network adapters and drivers of both devic
     <th colspan="1">Linux driver</th>
   </thead>
   <tr>
-    <td colspan="1">Thinkpad (Ubuntu)</td>
+    <td colspan="1">ThinkPad (Ubuntu)</td>
     <td colspan="2">Intel Ethernet Connection (3) I218-LM (8086:15a2, rev. 03)</td>
     <td colspan="1">e1000e</td>
   </tr>
@@ -214,4 +214,4 @@ If a covert actor were to use this communication channel for controlling another
 
 Sudden bursts of ARP requests might look suspicious to an observer, so the communication tool might need to mimic natural ARP refresh behaviors and transmit the segments steadily over a longer time period. Another interesting research question would be how different operating systems and network stacks behave in this regard.
 
-Adding encryption could keep the communications private. If a network capture includes Ethernet padding, then the nonzero bytes would still be visible though.
+Adding encryption could keep the communications private. If a network capture includes Ethernet padding, then the non-zero bytes would still be visible though.
