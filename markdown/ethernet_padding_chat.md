@@ -12,6 +12,7 @@ tags:
   - python
   - overview
 summary: An Ethernet frame needs at least 46 bytes for its data field, but not every protocol uses all of those bytes. Why don't we find a better use for all of those wasted padding bytes and send some covert messages across the LAN?
+description: We smuggle some data in the unused padding of Ethernet frames, piggyback riding the Address Resolution Protocol (ARP)
 ---
 
 I was wondering whether you could smuggle data in the padding of Ethernet frames. 

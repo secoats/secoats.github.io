@@ -12,9 +12,10 @@ tags:
   - exploit
   - bof
 summary: In this first part of our Vulnserver series we will take a look at the TRUN command. It offers a very simple Stack-based Buffer Overflow with a little bit of fuzzing... 
+description: A hands-on introduction to x86 stack-based buffer overflows using the Vulnserver TRUN command
 ---
 
-In this first part of [our Vulnserver series](/posts/vulnserver_0_overview.html) we will take a look at the TRUN command. It offers a very simple Stack-based Buffer Overflow with a little bit of fuzzing.
+In this first part of [our Vulnserver series](/posts/vulnserver_0_overview.html) we will take a look at the TRUN command. It offers a very simple Stack-based Buffer Overflow with a little bit of fuzzing. Click [here](/posts/vulnserver_0_overview.html) to see how to set up the lab and the debugger. 
 
 I'll go into a little more detail in this first tutorial, as some concepts might be new to beginners.
 

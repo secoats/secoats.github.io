@@ -12,9 +12,10 @@ tags:
   - exploit
   - bof
 summary: This third part of our Vulnserver series looks rather easy at first. The buffer overflow can be done without any fuzzing. But once we look at the stack we find our input bytes have been... 
+description: Explore hexadecimal input decoding and stack-based buffer overflows using the Vulnserver HTER command
 ---
 
-This third part of [our Vulnserver series](/posts/vulnserver_0_overview.html) looks rather easy at first. The buffer overflow can be done without any fuzzing. But once we look at the stack we find our input bytes have been changed. 
+This third part of [our Vulnserver series](/posts/vulnserver_0_overview.html) looks rather easy at first. The buffer overflow can be done without any fuzzing. But once we look at the stack we find our input bytes have been changed. Click [here](/posts/vulnserver_0_overview.html) to see how to set up the lab and the debugger. 
 
 - [Proof of Concept](#proof-of-concept)
 - [Stack Confusion](#stack-confusion)

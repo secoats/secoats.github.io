@@ -12,6 +12,7 @@ tags:
   - linux
   - windows
 summary: PyInstaller allows you to create stand-alone binaries that run on machines that do not have Python installed. On Linux it will create an executable ELF binary. On Windows...
+description: Learn how to package Python scripts as standalone Windows and Linux executables using PyInstaller
 ---
 
 **PyInstaller** allows you to create stand-alone binaries that run on machines that do not have Python installed.

@@ -1,5 +1,5 @@
 ---
-title: "Vulnserver Part 0 - Overview"
+title: "Vulnserver Part 0 - Overview and Setup"
 published: 2021-09-07T12:00:00-04:00
 updated: 2021-09-14T12:00:00-04:00
 categories:
@@ -13,6 +13,7 @@ tags:
   - bof
   - overview
 summary: Vulnserver is a vulnerable TCP socket server written in C. You can use it to practise Windows x86 stack based buffer overflows. The server application offers several different buffer overflows for you to exploit...
+description: Set up a Windows x86 buffer overflow lab with Vulnserver, Immunity Debugger, and Mona
 ---
 
 Vulnserver is a vulnerable TCP socket server written in C. You can use it to practise Windows x86 stack based buffer overflows. 

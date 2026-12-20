@@ -11,6 +11,7 @@ tags:
   - web
   - exploit
 summary: The Timing machine on HTB has some interesting web exploitation paths that reminded me of the OSCP and OSWE course labs. The intended path involves a Local File Inclusion (LFI) vulnerability combined with a File Upload function...
+description: A walkthrough of the HackTheBox Timing machine covering username enumeration, local file inclusion, and privilege escalation
 ---
 
 The **Timing** machine on [HTB](https://www.hackthebox.com/) has some interesting web exploitation paths that reminded me of the OSCP and OSWE course labs. The intended path involves a **Local File Inclusion (LFI)** vulnerability combined with a **File Upload** function that is only accessible after **upgrading our user account**.

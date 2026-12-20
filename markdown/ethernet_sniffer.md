@@ -10,6 +10,7 @@ tags:
   - pentesting
   - tools
 summary: A sniffer allows you to intercept, log and analyze network traffic. In this tutorial we will build one from scratch in python3, using only standard libraries...
+description: We build a Python network sniffer from scratch in Python and learn how to capture and parse Ethernet, IPv4, TCP, and UDP traffic
 ---
 
 A [network sniffer](https://en.wikipedia.org/wiki/Packet_analyzer) allows you to intercept, log and analyze network traffic.

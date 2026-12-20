@@ -12,9 +12,10 @@ tags:
   - exploit
   - bof
 summary: In the second part of our Vulnserver series we encounter a SEH-based buffer overflow. SEH stands for Structured Exception Handling. The exploitation process is sligthly different... 
+description: Explore Structured Exception Handling (SEH) and SEH-based buffer overflows using the Vulnserver GMON command
 ---
 
-In the second part of [our Vulnserver series](/posts/vulnserver_0_overview.html) we encounter a SEH-based buffer overflow. SEH stands for **Structured Exception Handling**. The exploitation process is sligthly different, but not really much harder than the vanilla buffer overflow of [TRUN](/posts/vulnserver_1_trun.html). 
+In the second part of [our Vulnserver series](/posts/vulnserver_0_overview.html) we encounter a SEH-based buffer overflow. SEH stands for **Structured Exception Handling**. The exploitation process is sligthly different, but not really much harder than the vanilla buffer overflow of [TRUN](/posts/vulnserver_1_trun.html). Click [here](/posts/vulnserver_0_overview.html) to see how to set up the lab and the debugger. 
 
 
 1. [Fuzzing](#fuzzing)

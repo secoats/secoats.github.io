@@ -92,6 +92,7 @@ def build_blogpost(raw_content, template, output_path):
 
     templated_html = template.render(
         default_head=template_default_head,
+        article_description=metadata.get("description") or "Ramblings about InfoSec, Pentesting, CTF and Tools",
         navigation=template_navigation,
         footer=template_footer,
         permalink=permalink,

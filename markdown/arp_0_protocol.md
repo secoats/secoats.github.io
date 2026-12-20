@@ -10,6 +10,7 @@ tags:
   - protocol
   - overview
 summary: The Address Resolution Protocol (ARP) is an essential part of the TCP/IP protocol suite and will remain in common use as long as IPv4 sticks around. It is a very simple protocol and fun to hack with....
+description: We explore the ARP protocol, its packet structure, cache behavior, and security limitations across Linux, Windows, and FreeBSD
 ---
 
 The **Address Resolution Protocol (ARP)** ([RFC 826; 1982](https://datatracker.ietf.org/doc/html/rfc826)) is an essential part of the TCP/IP protocol suite and will remain in common use as long as IPv4 sticks around. It is a very simple protocol and fun to hack with.

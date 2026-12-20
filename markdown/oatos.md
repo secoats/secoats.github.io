@@ -6,7 +6,10 @@ categories:
   - ctf
 tags:
   - javascript
+  - internal
+  - pentesting
 summary: Can you capture the two flags in the Oat OS terminal?
+description: A small local CTF. Can you capture the two flags in the JavaScript Oat OS terminal?
 ---
 
 I have hidden two easy CTF flags in the Oat OS terminal on the secoats home page. Can you find them?
