@@ -200,6 +200,20 @@ a.article-tag:visited {
     color:#333
 }
 
+/* Homepage post list */
+.recent-posts > hr {
+    border: 0;
+    border-top: 1px solid #d5d7db;
+}
+
+.recent-posts .article-subline-preview {
+    color: #666;
+}
+
+.recent-posts h2[itemprop="headline"] a:hover {
+    text-underline-offset: 3px;
+}
+
 #footerbar {
     background-color:#252a34;
     color:#d6d6d6;
