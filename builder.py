@@ -9,6 +9,7 @@ import math
 import os
 import urllib.parse
 import datetime
+from email.utils import format_datetime
 
 BASE_DOMAIN = "https://secoats.github.io"
 BASE_DIR = os.getcwd()
@@ -79,10 +80,14 @@ def build_blogpost(raw_content, template, output_path):
     twitter_share = "https://twitter.com/intent/tweet?text=" + urllib.parse.quote(title + " " + permalink, safe='')
     facebook_share = "https://www.facebook.com/sharer/sharer.php?u=" + urllib.parse.quote(permalink, safe='')
     linkedin_share = "https://www.linkedin.com/shareArticle?mini=true&url=" + urllib.parse.quote(permalink, safe='')
+    mastodon_share = "https://share.joinmastodon.org/#text=" + urllib.parse.quote(title + " " + permalink, safe='')
+    bluesky_share = "https://bsky.app/intent/compose?text=" + urllib.parse.quote(title + " " + permalink, safe='')
 
     print(twitter_share)
     print(facebook_share)
     print(linkedin_share)
+    print(mastodon_share)
+    print(bluesky_share)
 
     custom_metadata = {
         'reading_time': reading_time,
@@ -99,6 +104,8 @@ def build_blogpost(raw_content, template, output_path):
         twitter_share=twitter_share,
         facebook_share=facebook_share,
         linkedin_share=linkedin_share,
+        mastodon_share=mastodon_share,
+        bluesky_share=bluesky_share,
         article_content=markdown_html, 
         article_title=title, 
         article_reading_time=reading_time, 
@@ -142,7 +149,8 @@ def post_process(html_text):
 
 def setup_dist():
     # recreate /dist
-    shutil.rmtree(DIST_DIRECTORY)
+    if os.path.exists(DIST_DIRECTORY):
+        shutil.rmtree(DIST_DIRECTORY)
     os.mkdir(DIST_DIRECTORY)
     os.mkdir(DIST_DIRECTORY + "/posts")
 
@@ -266,6 +274,15 @@ def make_sitemap(posts):
     open(DIST_DIRECTORY + "/sitemap_google.xml", 'w').write(sitemap)
 
 
+def make_feed(posts):
+    print("Building RSS feed")
+    with open(TEMPLATE_DIRECTORY + '/feed.j2.xml', encoding='utf-8') as f:
+        template = Template(f.read(), autoescape=True)
+    feed = template.render(posts=posts, base_domain=BASE_DOMAIN, format_datetime=format_datetime)
+    with open(DIST_DIRECTORY + '/feed.xml', 'w', encoding='utf-8') as f:
+        f.write(feed)
+
+
 setup_dist()
 
 posts = convert_blogposts()
@@ -275,4 +292,5 @@ convert_postspage(posts)
 convert_catpage(posts)
 convert_tagpage(posts)
 make_sitemap(posts)
+make_feed(posts)
 print(".........")

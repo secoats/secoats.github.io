@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>secoats</title>
+        <link>{{ base_domain }}/</link>
+        <description>Ramblings about InfoSec, Pentesting, CTF and Tools</description>
+        <language>en</language>
+        <atom:link href="{{ base_domain }}/feed.xml" rel="self" type="application/rss+xml" />
+        {%- for post in posts %}
+        <item>
+            <title>{{ post.metadata.title }}</title>
+            <link>{{ post.custom_metadata.permalink }}</link>
+            <guid isPermaLink="true">{{ post.custom_metadata.permalink }}</guid>
+            <description>{{ post.metadata.summary }}</description>
+            <pubDate>{{ format_datetime(post.metadata.published) }}</pubDate>
+        </item>
+        {%- endfor %}
+    </channel>
+</rss>

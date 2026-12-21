@@ -143,15 +143,18 @@ h3 {
     display: inline-block;
     margin-right: 2px;
     
-    padding: 5px 10px;
+    padding: 3px 10px;
     text-decoration: none;
-    border: 1px solid #999;
+    background-color: #f3f4f6;
+    border: 1px solid #d5d7db;
     border-radius: 4px;
     color:#444;
 }
 
 a.article-tag:hover {
-    background-color: #eee;
+    background-color: #e5e9ed;
+    border-color: #aeb4bb;
+    color: #222;
     text-decoration: none;
 }
 
@@ -300,6 +303,32 @@ ul.social-icons li {
 
 .btn--linkedin:visited {
     background-color: #007bb6;
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn--mastodon,
+.btn--mastodon:visited {
+    background-color: #563acc;
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn--mastodon:hover {
+    background-color: #432da0;
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn--bluesky,
+.btn--bluesky:visited {
+    background-color: #0866c8;
+    color: #fff;
+    text-decoration: none;
+}
+
+.btn--bluesky:hover {
+    background-color: #06519e;
     color: #fff;
     text-decoration: none;
 }
