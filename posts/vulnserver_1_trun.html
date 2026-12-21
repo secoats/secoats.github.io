@@ -11,6 +11,7 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="google-site-verification" content="ec3XZVmgp3ZOsiLB8riLA-9B5kVJVR_71u11vmIMs4w" />
+        <link rel="icon" type="image/x-icon" href="/assets/img/favicon.ico" />
         <meta name="description" content="A hands-on introduction to x86 stack-based buffer overflows using the Vulnserver TRUN command" />
         <meta property="og:type" content="article" />
         <meta property="og:locale" content="en_US" />
@@ -337,7 +338,7 @@ Aa0Aa1Aa2Aa3Aa4Aa5Aa6Aa7Aa8Aa9Ab0Ab1Ab2Ab3Ab4Ab5Ab6Ab7Ab8Ab9Ac0Ac1Ac2Ac3Ac4Ac5Ac
 <p>The next step is figuring out what characters might break our exploit. We need to find the so-called "Bad Characters" or "Bad Chars".</p>
 <p>These are usually byte values that have a special control function in the target application. </p>
 <p>For example the null byte (0x00) indicates the end of a C-style string. Quite often all content after such a null byte might be ignored and will not be written onto the stack. </p>
-<p>Other common bad chars are the new-line "\n" (0x0A) and the carriage return "\a" (0x0D).</p>
+<p>Other common bad chars are the new-line "\n" (0x0A) and the carriage return "\r" (0x0D).</p>
 <p>In this example we are just sending bytes over a plain old TCP socket with no special protocol, but if we had to supply our buffer via an HTTP request with <code>x-www-urlencoded</code> body, then the url control characters '?' and '&amp;' would also most likely be bad chars.</p>
 <p>In this way the bad chars are somewhat predictable, but it is usually better to test all possible byte values just to be sure.</p>
 <p>I have added a badchar generator to our exploit:</p>
@@ -725,7 +726,7 @@ listening<span class="w"> </span>on<span class="w"> </span><span class="o">[</sp
                         </section> 
                         <section class="article-meta-section">
                             
-                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2021-09-07 12:01:00-04:00">September 07, 2021</time></span>
+                            <span><strong><i class="fas fa-fw fa-calendar-alt" aria-hidden="true"></i> Last Updated:</strong> <time datetime="2026-12-20 18:01:00-04:00">December 20, 2026</time></span>
                         </section>
                     </div>
                 </article>
