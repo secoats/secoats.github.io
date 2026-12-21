@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>secoats</title>
+        <link>https://secoats.github.io/</link>
+        <description>Ramblings about InfoSec, Pentesting, CTF and Tools</description>
+        <language>en</language>
+        <atom:link href="https://secoats.github.io/feed.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>Can you capture the OatOS flags?</title>
+            <link>https://secoats.github.io/posts/oatos.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/oatos.html</guid>
+            <description>Can you capture the two flags in the Oat OS terminal?</description>
+            <pubDate>Tue, 17 Jun 2025 12:00:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>18 Bytes to Spare - Smuggling Data in Ethernet Padding</title>
+            <link>https://secoats.github.io/posts/ethernet_padding_chat.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/ethernet_padding_chat.html</guid>
+            <description>An Ethernet frame needs at least 46 bytes for its data field, but not every protocol uses all of those bytes. Why don&#39;t we find a better use for all of those wasted padding bytes and send some covert messages across the LAN?</description>
+            <pubDate>Tue, 17 Dec 2024 12:00:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>HackTheBox - Timing</title>
+            <link>https://secoats.github.io/posts/htb_timing.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/htb_timing.html</guid>
+            <description>The Timing machine on HTB has some interesting web exploitation paths that reminded me of the OSCP and OSWE course labs. The intended path involves a Local File Inclusion (LFI) vulnerability combined with a File Upload function...</description>
+            <pubDate>Sun, 05 Jun 2022 12:00:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Fun with ARP - A Look at the Protocol</title>
+            <link>https://secoats.github.io/posts/arp_0_protocol.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/arp_0_protocol.html</guid>
+            <description>The Address Resolution Protocol (ARP) is an essential part of the TCP/IP protocol suite and will remain in common use as long as IPv4 sticks around. It is a very simple protocol and fun to hack with....</description>
+            <pubDate>Mon, 24 Jan 2022 12:00:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Vulnserver Part 3 - HTER</title>
+            <link>https://secoats.github.io/posts/vulnserver_3_hter.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/vulnserver_3_hter.html</guid>
+            <description>This third part of our Vulnserver series looks rather easy at first. The buffer overflow can be done without any fuzzing. But once we look at the stack we find our input bytes have been...</description>
+            <pubDate>Thu, 30 Sep 2021 12:01:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Vulnserver Part 2 - GMON</title>
+            <link>https://secoats.github.io/posts/vulnserver_2_gmon.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/vulnserver_2_gmon.html</guid>
+            <description>In the second part of our Vulnserver series we encounter a SEH-based buffer overflow. SEH stands for Structured Exception Handling. The exploitation process is sligthly different...</description>
+            <pubDate>Tue, 14 Sep 2021 12:01:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Vulnserver Part 1 - TRUN</title>
+            <link>https://secoats.github.io/posts/vulnserver_1_trun.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/vulnserver_1_trun.html</guid>
+            <description>In this first part of our Vulnserver series we will take a look at the TRUN command. It offers a very simple Stack-based Buffer Overflow with a little bit of fuzzing...</description>
+            <pubDate>Tue, 07 Sep 2021 12:01:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Vulnserver Part 0 - Overview and Setup</title>
+            <link>https://secoats.github.io/posts/vulnserver_0_overview.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/vulnserver_0_overview.html</guid>
+            <description>Vulnserver is a vulnerable TCP socket server written in C. You can use it to practise Windows x86 stack based buffer overflows. The server application offers several different buffer overflows for you to exploit...</description>
+            <pubDate>Tue, 07 Sep 2021 12:00:00 -0400</pubDate>
+        </item>
+        <item>
+            <title>Tutorial: Build a Network Sniffer From Scratch</title>
+            <link>https://secoats.github.io/posts/ethernet_sniffer.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/ethernet_sniffer.html</guid>
+            <description>A sniffer allows you to intercept, log and analyze network traffic. In this tutorial we will build one from scratch in python3, using only standard libraries...</description>
+            <pubDate>Tue, 08 Dec 2020 15:34:30 -0400</pubDate>
+        </item>
+        <item>
+            <title>Tutorial: Create Binary Versions of Python Tools</title>
+            <link>https://secoats.github.io/posts/pyinstaller.html</link>
+            <guid isPermaLink="true">https://secoats.github.io/posts/pyinstaller.html</guid>
+            <description>PyInstaller allows you to create stand-alone binaries that run on machines that do not have Python installed. On Linux it will create an executable ELF binary. On Windows...</description>
+            <pubDate>Sat, 07 Nov 2020 15:34:30 -0400</pubDate>
+        </item>
+    </channel>
+</rss>
