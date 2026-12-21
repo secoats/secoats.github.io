@@ -1,7 +1,7 @@
 ---
 title: "Vulnserver Part 1 - TRUN"
 published: 2021-09-07T12:01:00-04:00
-updated: 2021-09-07T12:01:00-04:00
+updated: 2026-12-20T18:01:00-04:00
 categories:
   - writeup
 tags:
@@ -375,7 +375,7 @@ These are usually byte values that have a special control function in the target
 
 For example the null byte (0x00) indicates the end of a C-style string. Quite often all content after such a null byte might be ignored and will not be written onto the stack. 
 
-Other common bad chars are the new-line "\n" (0x0A) and the carriage return "\a" (0x0D).
+Other common bad chars are the new-line "\n" (0x0A) and the carriage return "\r" (0x0D).
 
 In this example we are just sending bytes over a plain old TCP socket with no special protocol, but if we had to supply our buffer via an HTTP request with `x-www-urlencoded` body, then the url control characters '?' and '&' would also most likely be bad chars.
 
